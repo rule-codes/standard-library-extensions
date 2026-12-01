@@ -1,0 +1,22 @@
+import Standard_Library_Extensions
+import Testing
+
+@Suite
+struct `Span Tests` {
+
+    @Test
+    func `the nested names are the standard library spans`() {
+        #expect(Span<UInt8>.Mutable.self == MutableSpan<UInt8>.self)
+        #expect(Span<UInt8>.Output.self == OutputSpan<UInt8>.self)
+        #expect(Span<UInt8>.Raw.self == RawSpan.self)
+        #expect(Span<UInt8>.Raw.Mutable.self == MutableRawSpan.self)
+        #expect(Span<UInt8>.Raw.Output.self == OutputRawSpan.self)
+    }
+
+    @Test
+    func `a raw span is named without an element in a type position`() {
+        let bytes: [UInt8] = [1, 2, 3]
+        let raw: Span.Raw = bytes.span.bytes
+        #expect(raw.byteCount == 3)
+    }
+}

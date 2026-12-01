@@ -1,0 +1,10 @@
+description: "Typed-throws overloads for rethrows-erased stdlib closures, result-builder DSLs for collection types, and safe-indexing accessors for Swift."
+topics:
+  - primitives
+  - data-structures
+  - type-safety
+  - concurrency
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
