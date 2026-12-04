@@ -101,7 +101,7 @@ extension Swift.Result where Success: Copyable {
 
     @inlinable
     public static func first(
-        @First _ builder: () -> Result<Success, Failure>
+        @Builder.First _ builder: () -> Result<Success, Failure>
     ) -> Result<Success, Failure> {
         builder()
     }
@@ -109,14 +109,14 @@ extension Swift.Result where Success: Copyable {
     @inlinable
     @_disfavoredOverload
     public static func first(
-        @First _ builder: () -> Result<Success, Failure>?
+        @Builder.First _ builder: () -> Result<Success, Failure>?
     ) -> Result<Success, Failure>? {
         builder()
     }
 
     @inlinable
     public static func all(
-        @All _ builder: () -> Result<[Success], Failure>
+        @Builder.All _ builder: () -> Result<[Success], Failure>
     ) -> Result<[Success], Failure> {
         builder()
     }

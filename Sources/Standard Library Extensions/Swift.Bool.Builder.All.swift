@@ -1,7 +1,7 @@
-extension Swift.Bool {
+extension Swift.Bool.Builder {
 
     @resultBuilder
-    public enum `Any` {
+    public enum All {
 
         @inlinable
         public static func buildExpression(_ expression: Bool) -> Bool {
@@ -15,7 +15,7 @@ extension Swift.Bool {
 
         @inlinable
         public static func buildPartialBlock(first: Void) -> Bool {
-            false
+            true
         }
 
         @inlinable
@@ -23,17 +23,17 @@ extension Swift.Bool {
 
         @inlinable
         public static func buildPartialBlock(accumulated: Bool, next: Bool) -> Bool {
-            accumulated || next
+            accumulated && next
         }
 
         @inlinable
         public static func buildBlock() -> Bool {
-            false
+            true
         }
 
         @inlinable
         public static func buildOptional(_ component: Bool?) -> Bool {
-            component ?? false
+            component ?? true
         }
 
         @inlinable
@@ -48,7 +48,7 @@ extension Swift.Bool {
 
         @inlinable
         public static func buildArray(_ components: [Bool]) -> Bool {
-            components.contains(true)
+            components.allSatisfy { $0 }
         }
 
         @inlinable

@@ -18,3 +18,18 @@ extension Swift.Character.Separator {
     /// U+001C, ASCII FS.
     public static let file: Character = "\u{1C}"
 }
+
+extension Swift.Character {
+
+    @available(*, deprecated, renamed: "Separator.unit")
+    public static var unitSeparator: Character { Separator.unit }
+
+    @available(*, deprecated, renamed: "Separator.record")
+    public static var recordSeparator: Character { Separator.record }
+
+    @available(*, deprecated, renamed: "Separator.group")
+    public static var groupSeparator: Character { Separator.group }
+
+    @available(*, deprecated, renamed: "Separator.file")
+    public static var fileSeparator: Character { Separator.file }
+}

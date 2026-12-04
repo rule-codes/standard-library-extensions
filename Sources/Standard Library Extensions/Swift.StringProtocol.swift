@@ -100,6 +100,12 @@ extension Swift.StringProtocol {
         return prefix(count).uppercased() + dropFirst(count)
     }
 
+    @available(*, deprecated, message: "rewrite: uppercased(.first)")
+    @inlinable
+    public var uppercasingFirst: String {
+        uppercased(.first)
+    }
+
     @inlinable
     public func lowercased(_ leading: Swift.String.Leading) -> String {
         let count: Int
@@ -112,5 +118,17 @@ extension Swift.StringProtocol {
             count = capitals > 1 && capitals < self.count ? capitals - 1 : capitals
         }
         return prefix(count).lowercased() + dropFirst(count)
+    }
+
+    @available(*, deprecated, message: "rewrite: lowercased(.first)")
+    @inlinable
+    public var lowercasingFirst: String {
+        lowercased(.first)
+    }
+
+    @available(*, deprecated, message: "rewrite: lowercased(.word)")
+    @inlinable
+    public var lowercasingLeadingUppercase: String {
+        lowercased(.word)
     }
 }

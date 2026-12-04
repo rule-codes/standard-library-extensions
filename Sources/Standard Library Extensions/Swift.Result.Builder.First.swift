@@ -1,4 +1,4 @@
-extension Swift.Result where Success: Copyable {
+extension Swift.Result.Builder {
 
     @resultBuilder
     public enum First {

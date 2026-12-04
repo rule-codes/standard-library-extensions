@@ -1,4 +1,4 @@
-extension Swift.Bool {
+extension Swift.Bool.Builder {
 
     @resultBuilder
     public enum One {
