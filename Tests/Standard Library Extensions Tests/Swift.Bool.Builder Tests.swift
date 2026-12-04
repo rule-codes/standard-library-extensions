@@ -188,59 +188,6 @@ struct `Bool.Builder Tests` {
     }
 
     @Suite
-    struct `Bool.count` {
-
-        @Test
-        func `Counts true values`() {
-            let result = Bool.count {
-                true
-                false
-                true
-                true
-                false
-            }
-            #expect(result == 3)
-        }
-
-        @Test
-        func `All false returns zero`() {
-            let result = Bool.count {
-                false
-                false
-                false
-            }
-            #expect(result == 0)
-        }
-
-        @Test
-        func `All true returns count`() {
-            let result = Bool.count {
-                true
-                true
-                true
-            }
-            #expect(result == 3)
-        }
-
-        @Test
-        func `Empty block returns zero`() {
-            let result = Bool.count {
-            }
-            #expect(result == 0)
-        }
-
-        @Test
-        func `For loop counting`() {
-            let result = Bool.count {
-                for i in 1...10 {
-                    i % 2 == 0
-                }
-            }
-            #expect(result == 5)
-        }
-    }
-
-    @Suite
     struct `Bool.one (XOR Semantics)` {
 
         @Test

@@ -88,34 +88,29 @@ extension Swift.StringProtocol {
     }
 
     @inlinable
-    public static func uppercasingFirst(_ string: Self) -> String {
-        string.prefix(1).uppercased() + string.dropFirst()
+    public func uppercased(_ leading: Swift.String.Leading) -> String {
+        let count: Int
+        switch leading {
+        case .first:
+            count = isEmpty ? 0 : 1
+
+        case .word:
+            count = prefix(while: \.isLowercase).count
+        }
+        return prefix(count).uppercased() + dropFirst(count)
     }
 
     @inlinable
-    public var uppercasingFirst: String {
-        Self.uppercasingFirst(self)
-    }
+    public func lowercased(_ leading: Swift.String.Leading) -> String {
+        let count: Int
+        switch leading {
+        case .first:
+            count = isEmpty ? 0 : 1
 
-    @inlinable
-    public static func lowercasingFirst(_ string: Self) -> String {
-        string.prefix(1).lowercased() + string.dropFirst()
-    }
-
-    @inlinable
-    public var lowercasingFirst: String {
-        Self.lowercasingFirst(self)
-    }
-
-    @inlinable
-    public static func lowercasingLeadingUppercase(_ string: Self) -> String {
-        let leading = string.prefix(while: \.isUppercase).count
-        let count = leading > 1 && leading < string.count ? leading - 1 : leading
-        return string.prefix(count).lowercased() + string.dropFirst(count)
-    }
-
-    @inlinable
-    public var lowercasingLeadingUppercase: String {
-        Self.lowercasingLeadingUppercase(self)
+        case .word:
+            let capitals = prefix(while: \.isUppercase).count
+            count = capitals > 1 && capitals < self.count ? capitals - 1 : capitals
+        }
+        return prefix(count).lowercased() + dropFirst(count)
     }
 }

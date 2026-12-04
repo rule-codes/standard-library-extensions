@@ -1,14 +1,14 @@
 extension Swift.Array {
 
     @inlinable
-    public func removing(at index: Int) -> [Element] {
+    public func removing(at index: Index) -> [Element] {
         var result = self
         result.remove(at: index)
         return result
     }
 
     @inlinable
-    public func inserting(_ element: Element, at index: Int) -> [Element] {
+    public func inserting(_ element: Element, at index: Index) -> [Element] {
         var result = self
         result.insert(element, at: index)
         return result

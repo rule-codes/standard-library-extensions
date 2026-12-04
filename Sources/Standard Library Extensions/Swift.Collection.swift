@@ -15,25 +15,6 @@ extension Swift.Collection {
     }
 
     @inlinable
-    public func chunks<Chunks: RangeReplaceableCollection>(of size: Int) -> Chunks
-    where Chunks.Element == SubSequence {
-        var chunks = Chunks()
-        guard size > 0 else { return chunks }
-        var start = startIndex
-        while start != endIndex {
-            let end = index(start, offsetBy: size, limitedBy: endIndex) ?? endIndex
-            chunks.append(self[start..<end])
-            start = end
-        }
-        return chunks
-    }
-
-    @inlinable
-    public func chunked(into size: Int) -> [[Element]] {
-        (chunks(of: size) as [SubSequence]).map { Array($0) }
-    }
-
-    @inlinable
     public func split(at index: Index) -> (SubSequence, SubSequence) {
         (self[startIndex..<index], self[index..<endIndex])
     }

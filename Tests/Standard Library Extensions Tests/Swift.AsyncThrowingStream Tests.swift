@@ -1,0 +1,36 @@
+import Testing
+
+@testable import Standard_Library_Extensions
+
+@Suite
+struct `Stream Tests` {
+
+    @Test
+    func `A stream over a sequence yields its elements in order`() async throws {
+        let base = AsyncStream<Int> { continuation in
+            [1, 2, 3].forEach { continuation.yield($0) }
+            continuation.finish()
+        }
+        var collected: [Int] = []
+        for try await element in AsyncThrowingStream(base) {
+            collected.append(element)
+        }
+        #expect(collected == [1, 2, 3])
+    }
+
+    @Test
+    func `A stream passes on the error its base throws`() async {
+        struct Failure: Swift.Error, Equatable {}
+        let base = AsyncThrowingStream<Int, any Swift.Error> { continuation in
+            continuation.yield(1)
+            continuation.finish(throwing: Failure())
+        }
+        var collected: [Int] = []
+        await #expect(throws: Failure.self) {
+            for try await element in AsyncThrowingStream(base) {
+                collected.append(element)
+            }
+        }
+        #expect(collected == [1])
+    }
+}

@@ -6,22 +6,6 @@ extension Swift.Sequence where Element: AdditiveArithmetic {
     }
 }
 
-extension Swift.Sequence {
-
-    @inlinable
-    public func count<E: Swift.Error>(where predicate: (Element) throws(E) -> Bool) throws(E) -> Int {
-
-        var count = 0
-        for element in self {
-            if try predicate(element) {
-                count += 1
-            }
-        }
-        return count
-    }
-
-}
-
 extension Swift.Sequence where Element: Hashable {
 
     @inlinable
@@ -64,41 +48,6 @@ extension Swift.Sequence where Element: Comparable {
         return true
     }
 
-    @inlinable
-    public func max(count: Int) -> [Element] {
-        guard count > 0 else { return [] }
-        var result: [Element] = []
-
-        for element in self {
-            if result.count < count {
-                result.append(element)
-                result.sort(by: >)
-            } else if let last = result.last, element > last {
-                result[result.endIndex - 1] = element
-                result.sort(by: >)
-            }
-        }
-
-        return result
-    }
-
-    @inlinable
-    public func min(count: Int) -> [Element] {
-        guard count > 0 else { return [] }
-        var result: [Element] = []
-
-        for element in self {
-            if result.count < count {
-                result.append(element)
-                result.sort()
-            } else if let last = result.last, element < last {
-                result[result.endIndex - 1] = element
-                result.sort()
-            }
-        }
-
-        return result
-    }
 }
 
 extension Swift.Sequence where Element: Numeric {

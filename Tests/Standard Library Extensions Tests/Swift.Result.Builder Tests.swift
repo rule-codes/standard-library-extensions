@@ -178,20 +178,20 @@ struct `Result.Builder Tests` {
 
         @Test
         func `buildExpression success value`() {
-            let result = Result<Int, TestError>.Builder.First.buildExpression(42)
+            let result = Result<Int, TestError>.First.buildExpression(42)
             #expect(result == .success(42))
         }
 
         @Test
         func `buildExpression result passthrough`() {
             let input = Result<Int, TestError>.failure(.first)
-            let result = Result<Int, TestError>.Builder.First.buildExpression(input)
+            let result = Result<Int, TestError>.First.buildExpression(input)
             #expect(result == .failure(.first))
         }
 
         @Test
         func `buildPartialBlock accumulated success keeps success`() {
-            let result = Result<Int, TestError>.Builder.First.buildPartialBlock(
+            let result = Result<Int, TestError>.First.buildPartialBlock(
                 accumulated: .success(42),
                 next: .success(100)
             )
@@ -200,7 +200,7 @@ struct `Result.Builder Tests` {
 
         @Test
         func `buildPartialBlock accumulated failure tries next`() {
-            let result = Result<Int, TestError>.Builder.First.buildPartialBlock(
+            let result = Result<Int, TestError>.First.buildPartialBlock(
                 accumulated: .failure(.first),
                 next: .success(100)
             )
@@ -209,13 +209,13 @@ struct `Result.Builder Tests` {
 
         @Test
         func `buildEither first`() {
-            let result = Result<Int, TestError>.Builder.First.buildEither(first: .success(42))
+            let result = Result<Int, TestError>.First.buildEither(first: .success(42))
             #expect(result == .success(42))
         }
 
         @Test
         func `buildEither second`() {
-            let result = Result<Int, TestError>.Builder.First.buildEither(second: .failure(.second))
+            let result = Result<Int, TestError>.First.buildEither(second: .failure(.second))
             #expect(result == .failure(.second))
         }
     }

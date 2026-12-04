@@ -75,82 +75,6 @@ struct `FloatingPoint - Extensions` {
 
         #expect(abs(result2 - result1) < 0.01)
     }
-
-    @Test(arguments: [
-        (2.0, 0, 1.0),
-        (2.0, 1, 2.0),
-        (2.0, 10, 1024.0),
-        (10.0, 3, 1000.0),
-        (0.5, 4, 0.0625),
-    ])
-    func `power returns correct result`(testCase: (Double, Int, Double)) {
-        let (base, exponent, expected) = testCase
-        #expect(base.power(exponent) == expected)
-    }
-
-    @Test(arguments: [
-        (2.0, -1, 0.5),
-        (2.0, -3, 0.125),
-        (0.5, -2, 4.0),
-        (10.0, -2, 0.01),
-    ])
-    func `power with negative exponent returns the reciprocal`(testCase: (Double, Int, Double)) {
-        let (base, exponent, expected) = testCase
-        #expect(base.power(exponent).isApproximatelyEqual(to: expected, tolerance: 1e-15))
-    }
-
-    @Test
-    func `power of zero with negative exponent is infinity`() {
-        #expect(0.0.power(-1) == .infinity)
-    }
-
-    @Test
-    func `power with Int min exponent does not trap`() {
-        #expect(2.0.power(.min) == 0.0)
-        #expect(1.0.power(.min) == 1.0)
-    }
-
-    @Test
-    func `power is more efficient than repeated multiplication`() {
-        let base = 1.5
-        let result = base.power(20)
-
-        var expected: Double = 1.0
-        for _ in 0..<20 {
-            expected *= base
-        }
-        #expect(abs(result - expected) < 0.0001)
-    }
-
-    @Test(arguments: [
-        (3.14159, 0, 3.0),
-        (3.14159, 1, 3.1),
-        (3.14159, 2, 3.14),
-        (3.14159, 3, 3.142),
-        (3.14159, 4, 3.1416),
-    ])
-    func `rounded to decimal places`(testCase: (Double, Int, Double)) {
-        let (value, places, expected) = testCase
-        #expect(value.rounded(to: places) == expected)
-    }
-
-    @Test
-    func `rounded to negative places returns original`() {
-        let value = 3.14159
-        #expect(value.rounded(to: -1) == value)
-    }
-
-    @Test
-    func `rounded to zero places returns integer`() {
-        let value = 3.7
-        #expect(value.rounded(to: 0) == 4.0)
-    }
-
-    @Test
-    func `rounded handles very small numbers`() {
-        let value = 0.00123456
-        #expect(value.rounded(to: 4) == 0.0012)
-    }
 }
 
 @Suite
@@ -172,12 +96,6 @@ struct `FloatingPoint - Float specific` {
 
         #expect(result == 5.0)
     }
-
-    @Test
-    func `Float inherits rounded`() {
-        let value: Float = 3.14159
-        #expect(value.rounded(to: 2) == 3.14)
-    }
 }
 
 @Suite
@@ -198,11 +116,5 @@ struct `FloatingPoint - Double specific` {
         let result = start.lerp(to: end, t: 0.5)
 
         #expect(result == 5.0)
-    }
-
-    @Test
-    func `Double inherits rounded`() {
-        let value: Double = 3.14159
-        #expect(value.rounded(to: 2) == 3.14)
     }
 }

@@ -114,39 +114,6 @@ extension Swift.Set {
     }
 
     @inlinable
-    public func subsets(ofSize k: Int) -> Set<Set<Element>> {
-        guard k >= 0 else { return [] }
-        guard k <= count else { return [] }
-
-        if k == 0 {
-            return [[]]
-        }
-
-        if k == count {
-            return [self]
-        }
-
-        var result = Set<Set<Element>>()
-        let elements = Array(self)
-
-        func combine(start: Int, current: Set<Element>) {
-            if current.count == k {
-                result.insert(current)
-                return
-            }
-
-            for index in elements[start...].indices {
-                var next = current
-                next.insert(elements[index])
-                combine(start: index + 1, current: next)
-            }
-        }
-
-        combine(start: 0, current: [])
-        return result
-    }
-
-    @inlinable
     public var cartesian: Cartesian {
         Cartesian(base: self)
     }

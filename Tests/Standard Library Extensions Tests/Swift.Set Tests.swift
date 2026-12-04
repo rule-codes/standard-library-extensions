@@ -52,68 +52,6 @@ struct `Set - Extensions` {
     }
 
     @Test
-    func `subsets of size 0 returns empty set`() {
-        let set: Set = [1, 2, 3]
-        let result = set.subsets(ofSize: 0)
-
-        #expect(result == [[]])
-    }
-
-    @Test
-    func `subsets of size equal to count returns original set`() {
-        let set: Set = [1, 2, 3]
-        let result = set.subsets(ofSize: 3)
-
-        #expect(result == [set])
-    }
-
-    @Test
-    func `subsets of size 2 from 3 elements returns 3 subsets`() {
-        let set: Set = [1, 2, 3]
-        let result = set.subsets(ofSize: 2)
-
-        #expect(result.count == 3)
-        #expect(result.contains([1, 2]))
-        #expect(result.contains([1, 3]))
-        #expect(result.contains([2, 3]))
-    }
-
-    @Test
-    func `subsets of size 1 returns all singleton sets`() {
-        let set: Set = [1, 2, 3]
-        let result = set.subsets(ofSize: 1)
-
-        #expect(result.count == 3)
-        #expect(result.contains([1]))
-        #expect(result.contains([2]))
-        #expect(result.contains([3]))
-    }
-
-    @Test
-    func `subsets with negative size returns empty`() {
-        let set: Set = [1, 2, 3]
-        let result = set.subsets(ofSize: -1)
-
-        #expect(result.isEmpty)
-    }
-
-    @Test
-    func `subsets with size greater than count returns empty`() {
-        let set: Set = [1, 2, 3]
-        let result = set.subsets(ofSize: 5)
-
-        #expect(result.isEmpty)
-    }
-
-    @Test
-    func `subsets count matches binomial coefficient`() {
-        let set: Set = [1, 2, 3, 4]
-
-        let result = set.subsets(ofSize: 2)
-        #expect(result.count == 6)
-    }
-
-    @Test
     func `cartesian product produces all pairs`() {
         let a: Set = [1, 2]
         let b: Set = ["x", "y"]

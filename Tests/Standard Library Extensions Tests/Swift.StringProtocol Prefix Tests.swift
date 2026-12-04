@@ -15,28 +15,36 @@ struct `StringProtocol Prefix and First Letter` {
     }
 
     @Test
-    func `uppercasingFirst touches only the first character`() {
-        #expect("weekly".uppercasingFirst == "Weekly")
-        #expect("Weekly".uppercasingFirst == "Weekly")
-        #expect("".uppercasingFirst == "")
-        #expect("éa".uppercasingFirst == "Éa")
-        #expect(Substring("ab cD").uppercasingFirst == "Ab cD")
+    func `uppercased(.first) touches only the first character`() {
+        #expect("weekly".uppercased(.first) == "Weekly")
+        #expect("Weekly".uppercased(.first) == "Weekly")
+        #expect("".uppercased(.first) == "")
+        #expect("éa".uppercased(.first) == "Éa")
+        #expect(Substring("ab cD").uppercased(.first) == "Ab cD")
     }
 
     @Test
-    func `lowercasingFirst lowers only the first character`() {
-        #expect("Reminder".lowercasingFirst == "reminder")
-        #expect("URLRequest".lowercasingFirst == "uRLRequest")
-        #expect("".lowercasingFirst == "")
+    func `lowercased(.first) lowers only the first character`() {
+        #expect("Reminder".lowercased(.first) == "reminder")
+        #expect("URLRequest".lowercased(.first) == "uRLRequest")
+        #expect("".lowercased(.first) == "")
     }
 
     @Test
-    func `lowercasingLeadingUppercase lowers a leading acronym but keeps the next word's capital`() {
-        #expect("Reminder".lowercasingLeadingUppercase == "reminder")
-        #expect("URLRequest".lowercasingLeadingUppercase == "urlRequest")
-        #expect("URL".lowercasingLeadingUppercase == "url")
-        #expect("iPhone".lowercasingLeadingUppercase == "iPhone")
-        #expect(String.lowercasingLeadingUppercase("RemindersList") == "remindersList")
-        #expect("".lowercasingLeadingUppercase == "")
+    func `lowercased(.word) lowers a leading acronym but keeps the next word's capital`() {
+        #expect("Reminder".lowercased(.word) == "reminder")
+        #expect("URLRequest".lowercased(.word) == "urlRequest")
+        #expect("URL".lowercased(.word) == "url")
+        #expect("iPhone".lowercased(.word) == "iPhone")
+        #expect("RemindersList".lowercased(.word) == "remindersList")
+        #expect("".lowercased(.word).isEmpty)
+    }
+
+    @Test
+    func `uppercased(.word) raises the leading lowercase run`() {
+        #expect("urlRequest".uppercased(.word) == "URLRequest")
+        #expect("request".uppercased(.word) == "REQUEST")
+        #expect("Request".uppercased(.word) == "Request")
+        #expect("".uppercased(.word).isEmpty)
     }
 }
