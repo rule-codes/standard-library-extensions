@@ -8,7 +8,7 @@ struct `Stream Tests` {
     @Test
     func `A stream over a sequence yields its elements in order`() async throws {
         let base = AsyncStream<Int> { continuation in
-            [1, 2, 3].forEach { continuation.yield($0) }
+            for element in [1, 2, 3] { continuation.yield(element) }
             continuation.finish()
         }
         var collected: [Int] = []

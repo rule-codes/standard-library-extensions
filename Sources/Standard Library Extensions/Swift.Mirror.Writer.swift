@@ -184,6 +184,7 @@
                     guard _openExistential(child.value, do: opened) else { return false }
                 }
                 return size == MemoryLayout<Value>.size || mirror.children.isEmpty
+
             default:
                 return false
             }

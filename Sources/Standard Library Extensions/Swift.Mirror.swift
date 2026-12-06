@@ -69,8 +69,10 @@
             switch value {
             case let string as String:
                 return string.debugDescription
+
             case let character as Character:
                 return String(character).debugDescription
+
             default:
                 break
             }
@@ -79,6 +81,7 @@
             case .optional:
                 guard let wrapped = mirror.children.first else { return "nil" }
                 return text(wrapped.value, indent: indent)
+
             case .collection:
                 return block(
                     open: "[",
@@ -87,10 +90,12 @@
                     children: mirror.children.enumerated().map { ("[\($0.offset)]: ", $0.element.value) },
                     indent: indent
                 )
+
             case .set:
                 let elements = mirror.children.map { text($0.value, indent: indent + "  ") }.sorted()
                 guard !elements.isEmpty else { return "Set([])" }
                 return "Set([\n" + elements.map { "\(indent)  \($0)" }.joined(separator: ",\n") + "\n\(indent)])"
+
             case .dictionary:
                 let entries = mirror.children
                     .map { child -> (String, String) in
@@ -100,6 +105,7 @@
                     .sorted { $0.0 < $1.0 }
                 guard !entries.isEmpty else { return "[:]" }
                 return "[\n" + entries.map { "\(indent)  \($0.0): \($0.1)" }.joined(separator: ",\n") + "\n\(indent)]"
+
             case .enum:
                 guard let payload = mirror.children.first else {
                     return ".\(String(describing: value))"
@@ -117,6 +123,7 @@
                         )
                 }
                 return ".\(name)" + block(open: "(", close: ")", empty: "()", children: [("", payload.value)], indent: indent)
+
             case .tuple:
                 return block(
                     open: "(",
@@ -125,6 +132,7 @@
                     children: mirror.children.map { ($0.label.flatMap(tupleLabel) ?? "", $0.value) },
                     indent: indent
                 )
+
             case .struct, .class:
                 return name(of: type(of: value))
                     + block(
@@ -134,6 +142,7 @@
                         children: mirror.children.map { ($0.label.map { "\($0): " } ?? "", $0.value) },
                         indent: indent
                     )
+
             default:
                 return String(describing: value)
             }

@@ -251,6 +251,7 @@ extension `Mirror - Extensions` {
                     }
                     return true
                 }
+
             case .none:
                 writer.number(1)
                 return true
