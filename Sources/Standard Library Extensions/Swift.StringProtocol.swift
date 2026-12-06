@@ -69,7 +69,6 @@ extension Swift.StringProtocol {
         return prefix(count).uppercased() + dropFirst(count)
     }
 
-
     @inlinable
     public func lowercased(_ leading: Swift.String.Leading) -> String {
         let count: Int
