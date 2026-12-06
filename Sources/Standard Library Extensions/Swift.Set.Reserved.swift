@@ -1,17 +1,17 @@
 extension Swift.Set<String> {
 
     @inlinable
-    public static var swift: `Swift` {
+    public static var swift: Reserved {
         .init()
     }
 
-    public struct `Swift` {
+    public struct Reserved {
         @usableFromInline
         internal init() {}
     }
 }
 
-extension Swift.Set<String>.`Swift` {
+extension Swift.Set<String>.Reserved {
 
     /// The words The Swift Programming Language reserves, which an identifier
     /// must escape with backticks: declaration, statement, expression and type
@@ -31,6 +31,6 @@ extension Swift.Set<String>.`Swift` {
 
     @inlinable
     public func escape(_ identifier: String) -> String {
-        Set<String>.Swift.keywords.contains(identifier) ? "`\(identifier)`" : identifier
+        Set<String>.Reserved.keywords.contains(identifier) ? "`\(identifier)`" : identifier
     }
 }

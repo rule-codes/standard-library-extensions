@@ -117,14 +117,4 @@ extension Swift.Set {
     public var cartesian: Cartesian {
         Cartesian(base: self)
     }
-
-    public struct Cartesian {
-        @usableFromInline
-        internal let base: Set<Element>
-
-        @usableFromInline
-        internal init(base: Set<Element>) {
-            self.base = base
-        }
-    }
 }

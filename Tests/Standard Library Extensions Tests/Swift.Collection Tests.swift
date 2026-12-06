@@ -2,9 +2,15 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `Collection Element Access` {
+enum `Collection Tests` {}
 
+extension `Collection Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `Collection Tests`.Test.Unit {
     @Test
     func `Element at returns element for valid index`() {
         let array = [1, 2, 3, 4, 5]

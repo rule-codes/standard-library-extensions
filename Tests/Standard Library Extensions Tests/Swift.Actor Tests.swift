@@ -33,7 +33,7 @@ actor Holder {
     func getStored() -> Box { stored }
 }
 
-struct UniqueResource: ~Copyable, Sendable {
+struct Resource: ~Copyable, Sendable {
     let id: Int
 }
 
@@ -41,12 +41,12 @@ struct Handle: ~Copyable {
     let fd: Int32
 }
 
-actor ResourceFactory {
+actor Factory {
     private var counter = 0
 
-    func make() -> UniqueResource {
+    func make() -> Resource {
         counter += 1
-        return UniqueResource(id: counter)
+        return Resource(id: counter)
     }
 
     func open() -> Handle {
@@ -56,16 +56,22 @@ actor ResourceFactory {
 
     enum Failure: Swift.Error { case depleted }
 
-    func makeOrFail() throws(Failure) -> UniqueResource {
+    func makeOrFail() throws(Failure) -> Resource {
         guard counter < 5 else { throw .depleted }
         counter += 1
-        return UniqueResource(id: counter)
+        return Resource(id: counter)
     }
 }
 
-@Suite
-struct `Actor - run sync` {
+enum `Actor Tests` {}
 
+extension `Actor Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `Actor Tests`.Test.Unit {
     @Test
     func `Synchronous multi-step access`() async {
         let counter = Counter()
@@ -128,9 +134,7 @@ struct `Actor - run sync` {
     }
 }
 
-@Suite
-struct `Actor - run async` {
-
+extension `Actor Tests`.Test.Unit {
     @Test
     func `Cross-actor call inside run`() async {
         let counter = Counter()
@@ -173,9 +177,7 @@ struct `Actor - run async` {
     }
 }
 
-@Suite
-struct `Actor - sending return` {
-
+extension `Actor Tests`.Test.Unit {
     @Test
     func `Non-Sendable value constructed inline`() async {
         let holder = Holder()
@@ -210,15 +212,12 @@ struct `Actor - sending return` {
         #expect(boxes.count == 5)
         #expect(boxes[3].value == 3)
     }
-
 }
 
-@Suite
-struct `Actor - noncopyable sync` {
-
+extension `Actor Tests`.Test.Unit {
     @Test
     func `Returns Sendable noncopyable resource`() async {
-        let factory = ResourceFactory()
+        let factory = Factory()
 
         let resource = await factory.run { factory in
             factory.make()
@@ -229,7 +228,7 @@ struct `Actor - noncopyable sync` {
 
     @Test
     func `Returns non-Sendable noncopyable handle`() async {
-        let factory = ResourceFactory()
+        let factory = Factory()
 
         let handle = await factory.run { factory in
             factory.open()
@@ -240,9 +239,9 @@ struct `Actor - noncopyable sync` {
 
     @Test
     func `Typed throws with noncopyable return`() async {
-        let factory = ResourceFactory()
+        let factory = Factory()
 
-        await #expect(throws: ResourceFactory.Failure.depleted) {
+        await #expect(throws: Factory.Failure.depleted) {
 
             for _ in 0..<6 {
                 _ = try await factory.run { factory in
@@ -254,7 +253,7 @@ struct `Actor - noncopyable sync` {
 
     @Test
     func `Multi-step producing noncopyable result`() async {
-        let factory = ResourceFactory()
+        let factory = Factory()
 
         let resource = await factory.run { factory in
 
@@ -268,12 +267,10 @@ struct `Actor - noncopyable sync` {
     }
 }
 
-@Suite
-struct `Actor - noncopyable async` {
-
+extension `Actor Tests`.Test.Unit {
     @Test
     func `Cross-actor call with noncopyable return`() async {
-        let factory = ResourceFactory()
+        let factory = Factory()
         let observer = Observer()
 
         let resource = await factory.run { factory in

@@ -2,9 +2,15 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `ClosedRange - Extensions` {
+enum `ClosedRange Tests` {}
 
+extension `ClosedRange Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `ClosedRange Tests`.Test.Unit {
     @Test
     func `overlap with intersecting ranges returns intersection`() {
         let a = 0...10

@@ -2,9 +2,15 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `MutableCollection move` {
+enum `MutableCollection Tests` {}
 
+extension `MutableCollection Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `MutableCollection Tests`.Test.Unit {
     @Test
     func `Moving one element forward lands it before the destination`() {
         #expect(["a", "b", "c", "d"].moving(offsets: [0], to: 3) == ["b", "c", "a", "d"])

@@ -2,9 +2,15 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `Sequence First by Identifier` {
+enum `Sequence Identifiable Tests` {}
 
+extension `Sequence Identifiable Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `Sequence Identifiable Tests`.Test.Unit {
     struct Item: Identifiable, Equatable {
         var id: Int
         var name: String

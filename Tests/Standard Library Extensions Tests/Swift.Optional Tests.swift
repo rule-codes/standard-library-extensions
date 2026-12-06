@@ -2,9 +2,15 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `Optional - Extensions` {
+enum `Optional Tests` {}
 
+extension `Optional Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `Optional Tests`.Test.Unit {
     @Test
     func `isPresent reads whether a value is present`() {
         let present: Int? = 1

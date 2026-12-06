@@ -2,8 +2,15 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `Keywords Tests` {
+enum `Set String Tests` {}
+
+extension `Set String Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `Set String Tests`.Test.Unit {
     @Test(arguments: [
         "associatedtype", "deinit", "rethrows", "precedencegroup", "Any",
         "await", "class", "func", "self", "Self", "throws", "while",

@@ -2,9 +2,16 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `StringProtocol.range(of:) - Basic Matching` {
+enum `String Tests` {}
 
+extension `String Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
+}
+
+extension `String Tests`.Test.Unit {
     @Test
     func `Find substring in middle`() {
         let result = "Hello World".range(of: "World")
@@ -47,9 +54,7 @@ struct `StringProtocol.range(of:) - Basic Matching` {
     }
 }
 
-@Suite
-struct `StringProtocol.range(of:) - Edge Cases` {
-
+extension `String Tests`.Test.`Edge Case` {
     @Test
     func `Empty search string returns empty range at start`() {
         let result = "test".range(of: "")
@@ -80,9 +85,7 @@ struct `StringProtocol.range(of:) - Edge Cases` {
     }
 }
 
-@Suite
-struct `StringProtocol.range(of:) - Multiple Occurrences` {
-
+extension `String Tests`.Test.Unit {
     @Test
     func `Returns first occurrence`() {
         let result = "test test test".range(of: "test")
@@ -104,9 +107,7 @@ struct `StringProtocol.range(of:) - Multiple Occurrences` {
     }
 }
 
-@Suite
-struct `StringProtocol.range(of:) - Substring Support` {
-
+extension `String Tests`.Test.Unit {
     @Test
     func `Works with Substring as source`() {
         let string = "Hello World Test"
@@ -150,9 +151,7 @@ struct `StringProtocol.range(of:) - Substring Support` {
     }
 }
 
-@Suite
-struct `StringProtocol.range(of:) - Special Characters` {
-
+extension `String Tests`.Test.Unit {
     @Test
     func `Find unicode characters`() {
         let result = "Hello 🌍 World".range(of: "🌍")
@@ -190,9 +189,7 @@ struct `StringProtocol.range(of:) - Special Characters` {
     }
 }
 
-@Suite
-struct `StringProtocol.range(of:) - Case Sensitivity` {
-
+extension `String Tests`.Test.Unit {
     @Test
     func `Case sensitive search`() {
         #expect("Hello World".range(of: "world") == nil)
@@ -206,9 +203,7 @@ struct `StringProtocol.range(of:) - Case Sensitivity` {
     }
 }
 
-@Suite
-struct `StringProtocol.range(of:) - Backtracking` {
-
+extension `String Tests`.Test.Unit {
     @Test
     func `Partial prefix match requires backtrack`() {
 
@@ -244,9 +239,7 @@ struct `StringProtocol.range(of:) - Backtracking` {
     }
 }
 
-@Suite
-struct `StringProtocol.range(of:) - Byte-Literal Semantics` {
-
+extension `String Tests`.Test.Unit {
     @Test
     func `Precomposed does not match decomposed`() {
 
@@ -261,9 +254,7 @@ struct `StringProtocol.range(of:) - Byte-Literal Semantics` {
     }
 }
 
-@Suite
-struct `StringProtocol.range(of:) - Multi-Byte UTF-8 Widths` {
-
+extension `String Tests`.Test.Unit {
     @Test
     func `Find two-byte UTF-8 scalar`() {
         let haystack = "café"

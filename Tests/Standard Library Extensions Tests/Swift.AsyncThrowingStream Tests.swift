@@ -2,9 +2,15 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `Stream Tests` {
+enum `AsyncThrowingStream Tests` {}
 
+extension `AsyncThrowingStream Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `AsyncThrowingStream Tests`.Test.Unit {
     @Test
     func `A stream over a sequence yields its elements in order`() async throws {
         let base = AsyncStream<Int> { continuation in

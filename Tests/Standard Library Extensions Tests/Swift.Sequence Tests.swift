@@ -2,9 +2,15 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `Sequence - Extensions` {
+enum `Sequence Tests` {}
 
+extension `Sequence Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `Sequence Tests`.Test.Unit {
     @Test(arguments: [
         ([1, 2, 3, 4, 5], 15),
         ([10, 20, 30], 60),
@@ -176,5 +182,4 @@ struct `Sequence - Extensions` {
         let numbers = [1, 2, 3, 4, 5]
         #expect(!numbers.isSorted(by: >))
     }
-
 }

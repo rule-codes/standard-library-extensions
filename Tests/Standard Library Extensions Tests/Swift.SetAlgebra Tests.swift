@@ -2,9 +2,15 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `SetAlgebra Toggle and Replace` {
+enum `SetAlgebra Tests` {}
 
+extension `SetAlgebra Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `SetAlgebra Tests`.Test.Unit {
     @Test
     func `Toggling inserts an absent member and removes a present one`() {
         var set: Set = [1, 2]

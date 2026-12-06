@@ -1,3 +1,16 @@
+extension Swift.Set {
+
+    public struct Cartesian {
+        @usableFromInline
+        internal let base: Set<Element>
+
+        @usableFromInline
+        internal init(base: Set<Element>) {
+            self.base = base
+        }
+    }
+}
+
 extension Swift.Set.Cartesian {
 
     @inlinable

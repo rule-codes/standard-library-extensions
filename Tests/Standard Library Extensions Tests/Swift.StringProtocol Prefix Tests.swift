@@ -2,14 +2,20 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `StringProtocol Prefix and First Letter` {
+enum `StringProtocol Prefix Tests` {}
 
+extension `StringProtocol Prefix Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `StringProtocol Prefix Tests`.Test.Unit {
     @Test
     func `removing(prefix:) gives the rest or nothing`() {
         #expect("list_abc".removing(prefix: "list_") == "abc")
         #expect("#tag".removing(prefix: "#") == "tag")
-        #expect("#".removing(prefix: "#") == "")
+        #expect("#".removing(prefix: "#")?.isEmpty == true)
         #expect("abc".removing(prefix: "list_") == nil)
         #expect(String.removing("xy", prefix: "") == "xy")
     }
@@ -18,7 +24,7 @@ struct `StringProtocol Prefix and First Letter` {
     func `uppercased(.first) touches only the first character`() {
         #expect("weekly".uppercased(.first) == "Weekly")
         #expect("Weekly".uppercased(.first) == "Weekly")
-        #expect("".uppercased(.first) == "")
+        #expect("".uppercased(.first).isEmpty)
         #expect("éa".uppercased(.first) == "Éa")
         #expect(Substring("ab cD").uppercased(.first) == "Ab cD")
     }
@@ -27,7 +33,7 @@ struct `StringProtocol Prefix and First Letter` {
     func `lowercased(.first) lowers only the first character`() {
         #expect("Reminder".lowercased(.first) == "reminder")
         #expect("URLRequest".lowercased(.first) == "uRLRequest")
-        #expect("".lowercased(.first) == "")
+        #expect("".lowercased(.first).isEmpty)
     }
 
     @Test

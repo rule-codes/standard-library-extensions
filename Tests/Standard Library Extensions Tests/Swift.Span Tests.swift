@@ -1,9 +1,15 @@
 import Standard_Library_Extensions
 import Testing
 
-@Suite
-struct `Span Tests` {
+enum `Span Tests` {}
 
+extension `Span Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `Span Tests`.Test.Unit {
     @Test
     func `the nested names are the standard library spans`() {
         #expect(Span<UInt8>.Mutable.self == MutableSpan<UInt8>.self)

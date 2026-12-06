@@ -2,8 +2,15 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `Mirror - Extensions` {
+enum `Mirror Tests` {}
+
+extension `Mirror Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `Mirror Tests`.Test.Unit {
     struct Point: Equatable {
         var x: Double
         var y: Double
@@ -27,7 +34,9 @@ struct `Mirror - Extensions` {
 
     protocol Mark {}
     struct Dot: Mark { var size: Double }
+
     struct Dash: Mark { var size: Double }
+
     struct Marked { var mark: any Mark }
 
     struct Holding { var action: @Sendable () -> Void }
@@ -51,6 +60,119 @@ struct `Mirror - Extensions` {
             weights: ["one": 1, "two": 2],
             shape: shape
         )
+    }
+
+    struct Pair {
+        var first: [Point]
+        var second: [Point]
+    }
+
+    struct Cached: Swift.Mirror.Canonical {
+        var name: String
+        var hash: Int
+        var canonical: Any { name }
+    }
+
+    struct Padded {
+        var a: UInt8
+        var b: UInt64
+    }
+
+    struct Packed {
+        var a: UInt64
+        var b: UInt8
+    }
+
+    enum Choice {
+        case small(UInt8)
+        case large(UInt64, UInt64)
+        case none
+    }
+
+    enum Mode: CustomStringConvertible {
+        case first, second
+        var description: String { "mode" }
+    }
+
+    enum Wrapped {
+        case value(Mode)
+        case other(UInt64)
+        case nothing
+    }
+
+    enum Stroke: Swift.Mirror.Written {
+        case line([Point], Double)
+        case none
+
+        func write(into writer: Swift.Mirror.Writer) -> Bool {
+            switch self {
+            case .line(let points, let width):
+                writer.number(0)
+                writer.float(width)
+                return writer.shared(points) { writer in
+                    writer.number(points.count)
+                    for point in points {
+                        guard writer.write(point) else { return false }
+                    }
+                    return true
+                }
+
+            case .none:
+                writer.number(1)
+                return true
+            }
+        }
+    }
+
+    struct Sprite {
+        var x: Double
+        var y: Double
+        var radius: Double
+    }
+
+    struct Picture {
+        var elements: [Element]
+    }
+
+    indirect enum Element {
+        case sprites([Sprite])
+        case group(Picture)
+    }
+
+    struct Drawn: Swift.Mirror.Written {
+        var elements: [Sprite]
+
+        func write(into writer: Swift.Mirror.Writer) -> Bool {
+            writer.shared(elements) { writer in
+                writer.number(UInt64(elements.count))
+                for sprite in elements {
+                    writer.float(sprite.x)
+                    writer.float(sprite.y)
+                    writer.float(sprite.radius)
+                }
+                return true
+            }
+        }
+    }
+
+    static let sprites = (0..<100).map { Sprite(x: Double($0) / 2, y: 40 - Double($0) / 4, radius: 2) }
+
+    struct Fresh: Swift.Mirror.Written {
+        var values: [Int]
+
+        func write(into writer: Swift.Mirror.Writer) -> Bool {
+            for value in values {
+                guard Self.write(Array(repeating: value, count: 64), into: writer) else { return false }
+            }
+            return true
+        }
+
+        static func write(_ array: [Int], into writer: Swift.Mirror.Writer) -> Bool {
+            writer.shared(array) { writer in
+                for value in array { writer.number(UInt64(value)) }
+                return true
+            }
+        }
     }
 
     @Test
@@ -137,13 +259,6 @@ struct `Mirror - Extensions` {
         first.next = nil
         second.next = nil
     }
-}
-
-extension `Mirror - Extensions` {
-    struct Pair {
-        var first: [Point]
-        var second: [Point]
-    }
 
     @Test
     func `An array met again is written once, and pieces handed on are the bytes`() throws {
@@ -165,38 +280,12 @@ extension `Mirror - Extensions` {
         #expect(pieces == once)
         #expect(!Mirror.bytes(of: Holding(action: {})) { _ in })
     }
-}
-
-extension `Mirror - Extensions` {
-    struct Cached: Swift.Mirror.Canonical {
-        var name: String
-        var hash: Int
-        var canonical: Any { name }
-    }
 
     @Test
     func `A canonical type is written as the value it gives for itself`() {
         #expect(Mirror.bytes(of: Cached(name: "a", hash: 1)) == Mirror.bytes(of: Cached(name: "a", hash: 2)))
         #expect(Mirror.bytes(of: Cached(name: "a", hash: 1)) != Mirror.bytes(of: Cached(name: "b", hash: 1)))
         #expect(Mirror(reflecting: Cached(name: "a", hash: 1)).children.map(\.label) == ["name", "hash"])
-    }
-}
-
-extension `Mirror - Extensions` {
-    struct Padded {
-        var a: UInt8
-        var b: UInt64
-    }
-
-    struct Packed {
-        var a: UInt64
-        var b: UInt8
-    }
-
-    enum Choice {
-        case small(UInt8)
-        case large(UInt64, UInt64)
-        case none
     }
 
     @Test
@@ -211,19 +300,6 @@ extension `Mirror - Extensions` {
         #expect(Mirror.bytes(of: choices) == Mirror.bytes(of: [Choice.small(1), .large(2, 3), .none]))
         #expect(Mirror.bytes(of: [Choice.none]) != Mirror.bytes(of: [Choice.small(0)]))
     }
-}
-
-extension `Mirror - Extensions` {
-    enum Mode: CustomStringConvertible {
-        case first, second
-        var description: String { "mode" }
-    }
-
-    enum Wrapped {
-        case value(Mode)
-        case other(UInt64)
-        case nothing
-    }
 
     @Test
     func `A case without a payload is told apart however it describes itself`() {
@@ -231,32 +307,6 @@ extension `Mirror - Extensions` {
         #expect(Mirror.bytes(of: Wrapped.value(.first)) != Mirror.bytes(of: Wrapped.value(.second)))
         #expect(Mirror.bytes(of: Wrapped.nothing) != nil)
         #expect(Mirror.bytes(of: Wrapped.nothing) != Mirror.bytes(of: Wrapped.other(0)))
-    }
-}
-
-extension `Mirror - Extensions` {
-    enum Stroke: Swift.Mirror.Written {
-        case line([Point], Double)
-        case none
-
-        func write(into writer: Swift.Mirror.Writer) -> Bool {
-            switch self {
-            case .line(let points, let width):
-                writer.number(0)
-                writer.float(width)
-                return writer.shared(points) { writer in
-                    writer.number(points.count)
-                    for point in points {
-                        guard writer.write(point) else { return false }
-                    }
-                    return true
-                }
-
-            case .none:
-                writer.number(1)
-                return true
-            }
-        }
     }
 
     @Test
@@ -268,41 +318,6 @@ extension `Mirror - Extensions` {
         #expect(Mirror.bytes(of: [Stroke.line(points, 1), .line(points, 1)]) == Mirror.bytes(of: [Stroke.line(points, 1), .line(points.map { $0 }, 1)]))
         #expect(Mirror.bytes(of: [Stroke.line(points, 1), .line(points, 1)])!.count < Mirror.bytes(of: [Stroke.line(points, 1), .line(points.map { Point(x: $0.x, y: 3) }, 1)])!.count)
     }
-}
-
-extension `Mirror - Extensions` {
-    struct Sprite {
-        var x: Double
-        var y: Double
-        var radius: Double
-    }
-
-    struct Picture {
-        var elements: [Element]
-    }
-
-    indirect enum Element {
-        case sprites([Sprite])
-        case group(Picture)
-    }
-
-    struct Drawn: Swift.Mirror.Written {
-        var elements: [Sprite]
-
-        func write(into writer: Swift.Mirror.Writer) -> Bool {
-            writer.shared(elements) { writer in
-                writer.number(UInt64(elements.count))
-                for sprite in elements {
-                    writer.float(sprite.x)
-                    writer.float(sprite.y)
-                    writer.float(sprite.radius)
-                }
-                return true
-            }
-        }
-    }
-
-    static let sprites = (0..<100).map { Sprite(x: Double($0) / 2, y: 40 - Double($0) / 4, radius: 2) }
 
     @Test
     func `Equal values give equal bytes whether an array is held twice or copied`() {
@@ -359,24 +374,6 @@ extension `Mirror - Extensions` {
         #expect(alone.blocks.count == 1)
         #expect(after.blocks.count == 2)
         #expect(after.blocks.last == alone.blocks.last)
-    }
-
-    struct Fresh: Swift.Mirror.Written {
-        var values: [Int]
-
-        func write(into writer: Swift.Mirror.Writer) -> Bool {
-            for value in values {
-                guard Self.write(Array(repeating: value, count: 64), into: writer) else { return false }
-            }
-            return true
-        }
-
-        static func write(_ array: [Int], into writer: Swift.Mirror.Writer) -> Bool {
-            writer.shared(array) { writer in
-                for value in array { writer.number(UInt64(value)) }
-                return true
-            }
-        }
     }
 
     @Test

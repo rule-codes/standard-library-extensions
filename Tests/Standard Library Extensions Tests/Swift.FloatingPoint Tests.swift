@@ -2,9 +2,15 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `FloatingPoint - Extensions` {
+enum `FloatingPoint Tests` {}
 
+extension `FloatingPoint Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `FloatingPoint Tests`.Test.Unit {
     @Test
     func `isApproximatelyEqual detects floating point equality within tolerance`() {
         let a = 0.1 + 0.2
@@ -77,9 +83,7 @@ struct `FloatingPoint - Extensions` {
     }
 }
 
-@Suite
-struct `FloatingPoint - Float specific` {
-
+extension `FloatingPoint Tests`.Test.Unit {
     @Test
     func `Float inherits isApproximatelyEqual`() {
         let a: Float = 0.1 + 0.2
@@ -98,9 +102,7 @@ struct `FloatingPoint - Float specific` {
     }
 }
 
-@Suite
-struct `FloatingPoint - Double specific` {
-
+extension `FloatingPoint Tests`.Test.Unit {
     @Test
     func `Double inherits isApproximatelyEqual`() {
         let a: Double = 0.1 + 0.2

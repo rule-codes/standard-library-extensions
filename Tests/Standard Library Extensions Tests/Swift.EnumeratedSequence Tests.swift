@@ -2,9 +2,15 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `EnumeratedSequence - Extensions` {
+enum `EnumeratedSequence Tests` {}
 
+extension `EnumeratedSequence Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `EnumeratedSequence Tests`.Test.Unit {
     @Test
     func `Placeholder test`() {
 

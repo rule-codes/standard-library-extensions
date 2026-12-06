@@ -2,9 +2,15 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `Comparable Clamping` {
+enum `Comparable Tests` {}
 
+extension `Comparable Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `Comparable Tests`.Test.Unit {
     @Test
     func `Clamping value within range returns value`() {
         #expect(5.clamped(to: 0...10) == 5)

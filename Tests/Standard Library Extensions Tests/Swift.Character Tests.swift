@@ -2,9 +2,15 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `Character Separators` {
+enum `Character Tests` {}
 
+extension `Character Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `Character Tests`.Test.Unit {
     @Test
     func `The C0 separators are the ASCII control code points`() {
         #expect(Character.Separator.unit.asciiValue == 0x1F)

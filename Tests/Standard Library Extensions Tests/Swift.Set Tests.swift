@@ -2,9 +2,15 @@ import Testing
 
 @testable import Standard_Library_Extensions
 
-@Suite
-struct `Set - Extensions` {
+enum `Set Tests` {}
 
+extension `Set Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `Set Tests`.Test.Unit {
     @Test
     func `partition splits set correctly`() {
         let numbers: Set = [1, 2, 3, 4, 5, 6]
