@@ -1,20 +1,9 @@
 public import _Concurrency
 
 extension Swift.AsyncThrowingStream where Failure == any Swift.Error {
+    /// The elements of `base`, each read from it when the stream is asked for one: no task runs ahead of the reader.
     public init<Base: AsyncSequence & Sendable>(_ base: Base) where Base.Element == Element, Element: Sendable {
-        self.init { continuation in
-            let task = Task {
-                do {
-                    for try await value in base {
-                        if Task.isCancelled { break }
-                        continuation.yield(value)
-                    }
-                    continuation.finish()
-                } catch {
-                    continuation.finish(throwing: error)
-                }
-            }
-            continuation.onTermination = { _ in task.cancel() }
-        }
+        let pull = Pull(base)
+        self.init(unfolding: { try await pull.next() })
     }
 }

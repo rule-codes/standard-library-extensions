@@ -1,7 +1,6 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Standard_Library_Extensions
-    import Synchronization
     import Testing
 
     /// The counted calls of the public declarations `rule codes allocations --count` cannot call itself: those it
@@ -24,16 +23,20 @@
         /// A value of `Swift.Mirror.Writer`, which has no public initializer: the writer `bytes(of:)` hands a
         /// `Swift.Mirror.Written` value, kept.
         struct Kept: Swift.Mirror.Written {
+            let label = "kept"
+
             func write(into writer: Swift.Mirror.Writer) -> Bool {
-                Allocations.writer.withLock { $0 = writer }
+                Allocations.handed = writer
                 return true
             }
         }
 
-        static let writer = Mutex<Swift.Mirror.Writer?>(nil)
-        static let kept: Swift.Mirror.Writer = {
+        // SAFETY: set once, by the first read of `kept`, on the thread that reads it.
+        nonisolated(unsafe) static var handed: Swift.Mirror.Writer?
+        // SAFETY: set once, when first read, and used only by the serialized tests of this suite.
+        nonisolated(unsafe) static let kept: Swift.Mirror.Writer = {
             _ = Swift.Mirror.bytes(of: Kept())
-            return writer.withLock { $0! }
+            return handed!
         }()
 
         // SAFETY: changed only by the serialized tests of this suite, one at a time.
@@ -49,8 +52,10 @@
         static let stream = AsyncStream<Int> { $0.finish() }
         static let pair: (Int, Int)? = (1, 1)
 
+        static let one: Set<Int> = [1]
+
         static func trimmed<C: Swift.Collection>(_ collection: C) -> C.SubSequence where C.Element == Int {
-            collection.trimming([1])
+            collection.trimming(Self.one)
         }
 
         static func trimmed<C: Swift.Collection>(where collection: C) -> C.SubSequence where C.Element == Int {
@@ -66,7 +71,7 @@
                     Benchmark.consume(Self.counter.assumeIsolated { _ in 1 })
                     Benchmark.consume(Task.immediate { 1 })
                 },
-                {
+                counting: {
                     Benchmark.consume(Self.counter.assumeIsolated { $0.run { _ in 1 } })
                     Benchmark.consume(Task.immediate { await Self.counter.run { _ async in 1 } })
                 }
@@ -79,7 +84,7 @@
                 "Swift.Task.never()",
                 expected: 0,
                 past: { Benchmark.consume(Task.immediate { withUnsafeCurrentTask { unsafe $0?.cancel() } }) },
-                {
+                counting: {
                     Benchmark.consume(
                         Task.immediate {
                             withUnsafeCurrentTask { unsafe $0?.cancel() }
@@ -100,7 +105,7 @@
                 "Swift.Task.cancellableValue",
                 expected: 0,
                 past: { Benchmark.consume(Task.immediate { await Self.finished.value }) },
-                { Benchmark.consume(Task.immediate { await Self.finished.cancellableValue }) }
+                counting: { Benchmark.consume(Task.immediate { await Self.finished.cancellableValue }) }
             )
         }
 
@@ -207,7 +212,7 @@
                 "Swift.AsyncThrowingStream.init(_:)",
                 expected: 0,
                 past: { Benchmark.consume(AsyncThrowingStream<Int, any Swift.Error> { _ in }) },
-                { Benchmark.consume(AsyncThrowingStream(Self.stream)) }
+                counting: { Benchmark.consume(AsyncThrowingStream(Self.stream)) }
             )
         }
     }
