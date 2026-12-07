@@ -206,11 +206,13 @@
             }
         }
 
+        /// A stream that reads another sequence keeps that sequence's iterator in one object of its own: part of the
+        /// stream the caller asks for, as the class instance an initializer returns is.
         @Test
         func `Swift.AsyncThrowingStream.init(_:), past a stream that forwards nothing`() {
             Self.record(
                 "Swift.AsyncThrowingStream.init(_:)",
-                expected: 0,
+                expected: 1,
                 past: { Benchmark.consume(AsyncThrowingStream<Int, any Swift.Error> { _ in }) },
                 counting: { Benchmark.consume(AsyncThrowingStream(Self.stream)) }
             )
