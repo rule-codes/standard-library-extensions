@@ -3,24 +3,26 @@ extension Swift.SetAlgebra {
     @inlinable
     public static func toggling(_ set: Self, _ member: Element) -> Self {
         var result = set
-        if result.remove(member) == nil { result.insert(member) }
+        result.toggle(member)
         return result
     }
 
+    /// Takes `member` out where it is in the set, and puts it in where it is not, in place.
     @inlinable
     public mutating func toggle(_ member: Element) {
-        self = Self.toggling(self, member)
+        if remove(member) == nil { insert(member) }
     }
 
     @inlinable
     public static func replacing(_ set: Self, _ member: Element, with replacement: Element) -> Self {
         var result = set
-        if result.remove(member) != nil { result.insert(replacement) }
+        result.replace(member, with: replacement)
         return result
     }
 
+    /// Puts `replacement` in place of `member` where `member` is in the set, in place.
     @inlinable
     public mutating func replace(_ member: Element, with replacement: Element) {
-        self = Self.replacing(self, member, with: replacement)
+        if remove(member) != nil { insert(replacement) }
     }
 }

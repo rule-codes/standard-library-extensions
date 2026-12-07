@@ -66,7 +66,7 @@
         /// A type's name as a person writes it: without module names, `T?` for an optional, `[T]` for an array and
         /// `[K: V]` for a dictionary.
         public static func name(of type: Any.Type) -> String {
-            let name = String(reflecting: type)
+            let name = _typeName(type, qualified: true)
             let count = name.utf8.count
             return withUnsafeTemporaryAllocation(of: UInt8.self, capacity: count) { first in
                 withUnsafeTemporaryAllocation(of: UInt8.self, capacity: count) { second in
