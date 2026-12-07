@@ -77,7 +77,13 @@ extension Swift.Result.Builder {
         public static func buildArray(
             _ components: [Result<[Success], Failure>]
         ) -> Result<[Success], Failure> {
+            var count = 0
+            for component in components {
+                guard case .success(let values) = component else { break }
+                count += values.count
+            }
             var collected: [Success] = []
+            collected.reserveCapacity(count)
             for component in components {
                 switch component {
                 case .success(let values):

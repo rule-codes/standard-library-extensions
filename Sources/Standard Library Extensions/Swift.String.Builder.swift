@@ -77,13 +77,43 @@ extension Swift.String {
 
 extension Swift.String {
 
+    /// The lines, without their line breaks and without empty lines.
     @inlinable
     public var lines: [String] {
-        split(whereSeparator: { $0.isNewline }).map(Self.init)
+        pieces { $0.isNewline }
     }
 
+    /// The words: the runs of characters that are not white space.
     @inlinable
     public var words: [String] {
-        split(whereSeparator: { $0.isWhitespace }).map(Self.init)
+        pieces { $0.isWhitespace }
+    }
+
+    /// The runs of characters between separators, as `split(whereSeparator:)` gives them, in one array made at
+    /// its size: the runs are counted first.
+    @inlinable
+    func pieces(separatedBy isSeparator: (Character) -> Bool) -> [String] {
+        var count = 0
+        var inside = false
+        for character in self {
+            let separates = isSeparator(character)
+            if !separates, !inside { count += 1 }
+            inside = !separates
+        }
+        var pieces: [String] = []
+        pieces.reserveCapacity(count)
+        var start: Index?
+        var index = startIndex
+        while index < endIndex {
+            if isSeparator(self[index]) {
+                if let first = start { pieces.append(String(self[first..<index])) }
+                start = nil
+            } else if start == nil {
+                start = index
+            }
+            formIndex(after: &index)
+        }
+        if let first = start { pieces.append(String(self[first..<endIndex])) }
+        return pieces
     }
 }

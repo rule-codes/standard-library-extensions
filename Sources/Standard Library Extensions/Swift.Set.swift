@@ -12,18 +12,8 @@ extension Swift.Set {
     public func partition(
         where predicate: (Element) -> Bool
     ) -> (satisfying: Set<Element>, failing: Set<Element>) {
-        var satisfying = Set<Element>()
-        var failing = Set<Element>()
-
-        for element in self {
-            if predicate(element) {
-                satisfying.insert(element)
-            } else {
-                failing.insert(element)
-            }
-        }
-
-        return (satisfying, failing)
+        let satisfying = filter(predicate)
+        return (satisfying, subtracting(satisfying))
     }
 
     @inlinable

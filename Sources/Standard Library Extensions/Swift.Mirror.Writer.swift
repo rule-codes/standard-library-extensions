@@ -457,3 +457,40 @@
         }
     }
 #endif
+#if !hasFeature(Embedded)
+    extension Swift.Mirror.Writer {
+        /// Whether a value of `Value` is written as its memory with nothing learned first: a number, a truth value or
+        /// a value of one byte that holds no reference, as `plain(_:)` says of it before it reflects.
+        static func isLeaf<Value>(_ type: Value.Type) -> Bool {
+            guard _isPOD(Value.self) else { return false }
+            return MemoryLayout<Value>.size <= 1 || Value.self is any BinaryInteger.Type || Value.self is any BinaryFloatingPoint.Type
+                || Value.self == Bool.self
+        }
+
+        /// How many bytes `leaf(_:_:)` writes of a value of `Value`.
+        static func leafCount<Value>(_ type: Value.Type) -> Int {
+            1 + 8 + _typeName(Value.self, qualified: true).utf8.count + 1 + 8 + MemoryLayout<Value>.size
+        }
+
+        /// The bytes a new writer writes of a value `isLeaf(_:)` holds of, one at a time, without a writer: its type
+        /// named afresh, then its memory.
+        static func leaf<Value>(_ value: Value, _ write: (UInt8) -> Void) {
+            func number(_ number: Int) {
+                var rest = UInt64(number)
+                for _ in 0..<8 {
+                    write(UInt8(truncatingIfNeeded: rest))
+                    rest >>= 8
+                }
+            }
+            write(1)
+            let name = _typeName(Value.self, qualified: true)
+            number(name.utf8.count)
+            for byte in name.utf8 { write(byte) }
+            write(Kind.memory.byte)
+            number(MemoryLayout<Value>.size)
+            withUnsafeBytes(of: value) { bytes in
+                for unsafe byte in unsafe bytes { write(byte) }
+            }
+        }
+    }
+#endif

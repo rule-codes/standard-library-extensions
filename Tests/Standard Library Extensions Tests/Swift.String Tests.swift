@@ -275,3 +275,16 @@ extension `String Tests`.Test.Unit {
         }
     }
 }
+
+extension `String Tests`.Test.Unit {
+    @Test
+    func `Lines and words leave out empty pieces, as split does`() {
+        let text = "\n one  two\r\n\nthree \n"
+        #expect(text.lines == text.split(whereSeparator: \.isNewline).map(String.init))
+        #expect(text.words == text.split(whereSeparator: \.isWhitespace).map(String.init))
+        #expect(text.lines == [" one  two", "three "])
+        #expect(text.words == ["one", "two", "three"])
+        #expect("".lines.isEmpty)
+        #expect("word".words == ["word"])
+    }
+}

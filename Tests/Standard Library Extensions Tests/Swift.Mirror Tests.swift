@@ -390,3 +390,36 @@ extension `Mirror Tests`.Test.Unit {
         #expect(!Swift.Mirror.Writer().again(arrays[0]))
     }
 }
+
+extension `Mirror Tests`.Test.Unit {
+    enum Toggle {
+        case on
+        case off
+    }
+
+    static func written<Value>(_ value: Value) -> [UInt8] {
+        let writer = Swift.Mirror.Writer()
+        #expect(writer.write(value))
+        return writer.bytes
+    }
+
+    static func handed<Value>(_ value: Value) -> [UInt8] {
+        var pieces: [UInt8] = []
+        let whole = Swift.Mirror.bytes(of: value) { span in
+            for index in 0..<span.byteCount { pieces.append(unsafe span.unsafeLoad(fromByteOffset: index, as: UInt8.self)) }
+        }
+        #expect(whole)
+        return pieces
+    }
+
+    @Test
+    func `Numbers, truth values and one-byte values give the bytes a writer gives`() {
+        #expect(Mirror.bytes(of: 5) == Self.written(5))
+        #expect(Mirror.bytes(of: UInt8(7)) == Self.written(UInt8(7)))
+        #expect(Mirror.bytes(of: -2.5) == Self.written(-2.5))
+        #expect(Mirror.bytes(of: true) == Self.written(true))
+        #expect(Mirror.bytes(of: Toggle.off) == Self.written(Toggle.off))
+        #expect(Self.handed(5) == Self.written(5))
+        #expect(Self.handed(Toggle.on) == Self.written(Toggle.on))
+    }
+}

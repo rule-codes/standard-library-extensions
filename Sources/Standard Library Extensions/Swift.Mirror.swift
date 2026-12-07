@@ -19,6 +19,12 @@
         /// a type with its own `customMirror` from outside the standard library, or a value whose state has no
         /// stored property to show. A pointer is written as its address, which is not its pointee.
         public static func bytes<Subject>(of subject: Subject) -> [UInt8]? {
+            if Writer.isLeaf(Subject.self) {
+                var bytes: [UInt8] = []
+                bytes.reserveCapacity(Writer.leafCount(Subject.self))
+                Writer.leaf(subject) { bytes.append($0) }
+                return bytes
+            }
             let structure = Writer()
             guard structure.write(subject) else { return nil }
             return structure.bytes
@@ -27,7 +33,17 @@
         /// `bytes(of:)` handed to `sink` a piece at a time as they are written, rather than gathered: the pieces
         /// are the bytes, in order. False, after some pieces perhaps, where `bytes(of:)` is nil.
         public static func bytes<Subject>(of subject: Subject, into sink: (borrowing Span.Raw) -> Void) -> Bool {
-            withoutActuallyEscaping(sink) { sink in
+            if Writer.isLeaf(Subject.self), case let count = Writer.leafCount(Subject.self), count <= 64 {
+                var buffer = InlineArray<64, UInt8>(repeating: 0)
+                var index = 0
+                Writer.leaf(subject) { byte in
+                    buffer[index] = byte
+                    index += 1
+                }
+                sink(buffer.span.extracting(0..<count).bytes)
+                return true
+            }
+            return withoutActuallyEscaping(sink) { sink in
                 let structure = Writer(sink: sink)
                 guard structure.write(subject) else { return false }
                 structure.flush()
@@ -43,24 +59,44 @@
         /// are sorted by their own text, never by the process's hashing. Type names are written as
         /// `name(of:)` writes them.
         public static func text<Subject>(of subject: Subject) -> String {
-            text(subject, indent: "")
+            if isNumberOrTruth(Subject.self) { return String(describing: subject) }
+            return text(subject, indent: "")
         }
 
         /// A type's name as a person writes it: without module names, `T?` for an optional, `[T]` for an array and
         /// `[K: V]` for a dictionary.
         public static func name(of type: Any.Type) -> String {
-            var name = String(reflecting: type)
-            name.replace(#/\(unknown context at \$[0-9a-fA-F]+\)\./#, with: "")
-            for _ in 0..<10 {
-                let abbreviated =
-                    name
-                    .replacing(#/\bSwift\.Optional<([^><]+)>/#) { "\($0.1)?" }
-                    .replacing(#/\bSwift\.Array<([^><]+)>/#) { "[\($0.1)]" }
-                    .replacing(#/\bSwift\.Dictionary<([^,<]+), ([^><]+)>/#) { "[\($0.1): \($0.2)]" }
-                if abbreviated == name { break }
-                name = abbreviated
+            let name = String(reflecting: type)
+            let count = name.utf8.count
+            return withUnsafeTemporaryAllocation(of: UInt8.self, capacity: count) { first in
+                withUnsafeTemporaryAllocation(of: UInt8.self, capacity: count) { second in
+                    var source = unsafe first
+                    var target = unsafe second
+                    var length = 0
+                    for byte in name.utf8 {
+                        unsafe source[length] = byte
+                        length += 1
+                    }
+                    var changed = false
+                    func step(_ rewrite: (UnsafeMutableBufferPointer<UInt8>, Int, UnsafeMutableBufferPointer<UInt8>) -> Int?) -> Bool {
+                        guard let written = unsafe rewrite(source, length, target) else { return false }
+                        unsafe swap(&source, &target)
+                        length = written
+                        changed = true
+                        return true
+                    }
+                    _ = unsafe step(Name.unknownContexts)
+                    for _ in 0..<10 {
+                        let optional = unsafe step(Name.optionals)
+                        let array = unsafe step(Name.arrays)
+                        let dictionary = unsafe step(Name.dictionaries)
+                        guard optional || array || dictionary else { break }
+                    }
+                    _ = unsafe step(Name.modules)
+                    guard changed else { return name }
+                    return unsafe String(decoding: UnsafeBufferPointer(rebasing: source[..<length]), as: UTF8.self)
+                }
             }
-            return name.replacing(#/(^|[^\w.`])\w+\.(?=[\w`])/#) { String($0.1) }
         }
     }
 
@@ -145,6 +181,20 @@
 
             default:
                 return String(describing: value)
+            }
+        }
+
+        /// Whether a type is one of the standard library's integers, its `Double` or `Float`, or `Bool`, whose text is
+        /// what `String(describing:)` gives, as reflection shows it with no parts.
+        private static func isNumberOrTruth<Subject>(_ type: Subject.Type) -> Bool {
+            switch type {
+            case is Int.Type, is Int8.Type, is Int16.Type, is Int32.Type, is Int64.Type,
+                is UInt.Type, is UInt8.Type, is UInt16.Type, is UInt32.Type, is UInt64.Type,
+                is Double.Type, is Float.Type, is Bool.Type:
+                true
+
+            default:
+                false
             }
         }
 
