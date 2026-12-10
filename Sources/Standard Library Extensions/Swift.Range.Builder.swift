@@ -1,7 +1,7 @@
 extension Swift.Range {
 
     @resultBuilder
-    public enum Builder {
+    @frozen public enum Builder {
 
         @inlinable
         public static func buildExpression(_ expression: Range<Bound>) -> [Range<Bound>] {
@@ -22,9 +22,6 @@ extension Swift.Range {
         public static func buildPartialBlock(first: Void) -> [Range<Bound>] {
             []
         }
-
-        @inlinable
-        public static func buildPartialBlock(first: Never) -> [Range<Bound>] {}
 
         @inlinable
         public static func buildPartialBlock(

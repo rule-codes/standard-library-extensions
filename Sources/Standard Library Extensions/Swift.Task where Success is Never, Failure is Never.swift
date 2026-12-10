@@ -2,8 +2,6 @@ import Synchronization
 public import _Concurrency
 
 extension Swift.Task where Success == Never, Failure == Never {
-    /// Waits until the current task is cancelled, then throws `CancellationError`. The wait is a continuation kept
-    /// in the function's own frame, which the cancellation resumes.
     public static func never() async throws(_Concurrency::CancellationError) -> Never {
         let waiting = unsafe Mutex<UnsafeContinuation<Void, Never>?>(nil)
         await withTaskCancellationHandler {

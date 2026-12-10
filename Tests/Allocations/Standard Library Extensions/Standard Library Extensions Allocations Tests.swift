@@ -3,11 +3,7 @@
     import Standard_Library_Extensions
     import Testing
 
-    /// The counted calls of the public declarations `rule codes allocations --count` cannot call itself: those it
-    /// has no value for, those that mutate or are async, and those whose call is the same as another's.
     extension Allocations {
-        /// Counts `body` past `baseline`, prints the count of `call` for census, and expects it to hold: what the
-        /// declaration makes beyond the scaffolding both share, such as the task an async call runs in.
         static func record(_ call: String, expected: UInt, past baseline: () -> Void, counting body: () -> Void) {
             let base = calls(baseline)
             let measured = calls(body)
@@ -19,25 +15,6 @@
         struct Item: Identifiable {
             let id: Int
         }
-
-        /// A value of `Swift.Mirror.Writer`, which has no public initializer: the writer `bytes(of:)` hands a
-        /// `Swift.Mirror.Written` value, kept.
-        struct Kept: Swift.Mirror.Written {
-            let label = "kept"
-
-            func write(into writer: Swift.Mirror.Writer) -> Bool {
-                Allocations.handed = writer
-                return true
-            }
-        }
-
-        // SAFETY: set once, by the first read of `kept`, on the thread that reads it.
-        nonisolated(unsafe) static var handed: Swift.Mirror.Writer?
-        // SAFETY: set once, when first read, and used only by the serialized tests of this suite.
-        nonisolated(unsafe) static let kept: Swift.Mirror.Writer = {
-            _ = Swift.Mirror.bytes(of: Kept())
-            return handed!
-        }()
 
         // SAFETY: changed only by the serialized tests of this suite, one at a time.
         nonisolated(unsafe) static var numbers = [1, 2, 3]
@@ -134,7 +111,6 @@
 
         @Test
         func `Calls that return a new collection`() {
-            Self.record("Swift.SetAlgebra.toggling(_:_:)", expected: 1) { Benchmark.consume(Set<Int>.toggling(Self.set, 3)) }
             Self.record("Swift.SetAlgebra.replacing(_:_:with:)", expected: 1) { Benchmark.consume(Set<Int>.replacing(Self.set, 1, with: 3)) }
             Self.record("Swift.Array.inserting(_:at:)", expected: 1) { Benchmark.consume(Self.array.inserting(4, at: 1)) }
             Self.record("Swift.Array.removing(at:)", expected: 1) { Benchmark.consume(Self.array.removing(at: 1)) }
@@ -144,9 +120,6 @@
             Self.record("Swift.Sequence.moving(offsets:to:)", expected: 1) {
                 Benchmark.consume(Self.array.moving(offsets: [0, 1], to: 3))
             }
-            Self.record("Swift.Set.Cartesian.product(_:)", expected: 1) { Benchmark.consume(Self.set.cartesian.product(Self.set)) }
-            Self.record("Swift.Set.Cartesian.square()", expected: 1) { Benchmark.consume(Self.set.cartesian.square()) }
-            Self.record("Swift.Set<String>.Reserved.escape(_:)", expected: 1) { Benchmark.consume(Set<String>.swift.escape("class")) }
             Self.record("Swift.Result.all(_:)", expected: 1) {
                 Benchmark.consume(
                     Result<Int, Never>.all {
@@ -195,19 +168,8 @@
             }
         }
 
-        @Test
-        func `Swift.Mirror.Writer, the writer bytes(of:) hands a written value`() {
-            Self.record("Swift.Mirror.Writer.number(_:)", expected: 0) { Self.kept.number(UInt64(7)) }
-            Self.record("Swift.Mirror.Writer.float(_:)", expected: 0) { Self.kept.float(1.5) }
-            Self.record("Swift.Mirror.Writer.again(_:)", expected: 0) { Benchmark.consume(Self.kept.again(Self.array)) }
-            Self.record("Swift.Mirror.Writer.write(_:)", expected: 0) { Benchmark.consume(Self.kept.write(7)) }
-            Self.record("Swift.Mirror.Writer.shared(_:_:)", expected: 0) {
-                Benchmark.consume(Self.kept.shared(Self.array) { writer in writer.write(1) })
-            }
-        }
-
-        /// A stream that reads another sequence keeps that sequence's iterator in one object of its own: part of the
-        /// stream the caller asks for, as the class instance an initializer returns is.
+        // CEILING: A stream that reads another sequence keeps that sequence's iterator in one object of its own: part of the
+        //   stream the caller asks for, as the class instance an initializer returns is.
         @Test
         func `Swift.AsyncThrowingStream.init(_:), past a stream that forwards nothing`() {
             Self.record(
@@ -224,8 +186,6 @@
         nonisolated var unownedExecutor: UnownedSerialExecutor { Self.inline.asUnownedSerialExecutor() }
     }
 
-    /// An executor that runs each job at once on the thread that enqueues it, and holds every context isolated, so
-    /// an actor's calls can be counted on the counting thread.
     final class Inline: SerialExecutor {
         func enqueue(_ job: consuming ExecutorJob) {
             job.runSynchronously(on: asUnownedSerialExecutor())

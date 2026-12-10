@@ -1,7 +1,7 @@
 extension Swift.Optional {
 
     @resultBuilder
-    public enum Builder {
+    @frozen public enum Builder {
 
         @inlinable
         public static func buildExpression(_ expression: Wrapped) -> Wrapped? {
@@ -22,9 +22,6 @@ extension Swift.Optional {
         public static func buildPartialBlock(first: Void) -> Wrapped? {
             nil
         }
-
-        @inlinable
-        public static func buildPartialBlock(first: Never) -> Wrapped? {}
 
         @inlinable
         public static func buildPartialBlock(accumulated: Wrapped?, next: Wrapped?) -> Wrapped? {
@@ -73,15 +70,6 @@ extension Swift.Optional {
     @inlinable
     public static func first(@Optional<Wrapped>.Builder _ builder: () -> Wrapped?) -> Wrapped? {
         builder()
-    }
-}
-
-extension Swift.Optional {
-
-    @inlinable
-    public var isPresent: Bool {
-        get { self != nil }
-        set { if !newValue { self = nil } }
     }
 }
 

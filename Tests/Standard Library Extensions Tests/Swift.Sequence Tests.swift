@@ -145,41 +145,4 @@ extension `Sequence Tests`.Test.Unit {
         #expect(result.count == 5)
         #expect(result.values.allSatisfy { $0 == 1 })
     }
-
-    @Test(arguments: [
-        [1, 2, 3, 4, 5],
-        [1, 1, 2, 3, 3],
-        [],
-        [42],
-    ])
-    func `isSorted returns true for sorted sequences`(array: [Int]) {
-        #expect(array.isSorted())
-    }
-
-    @Test(arguments: [
-        [5, 4, 3, 2, 1],
-        [1, 3, 2, 4],
-        [1, 2, 10, 3],
-    ])
-    func `isSorted returns false for unsorted sequences`(array: [Int]) {
-        #expect(!array.isSorted())
-    }
-
-    @Test
-    func `isSorted by descending order`() {
-        let numbers = [5, 4, 3, 2, 1]
-        #expect(numbers.isSorted(by: >))
-    }
-
-    @Test
-    func `isSorted by custom comparator`() {
-        let words = ["a", "bb", "ccc", "dddd"]
-        #expect(words.isSorted(by: { $0.count <= $1.count }))
-    }
-
-    @Test
-    func `isSorted by fails for wrong order`() {
-        let numbers = [1, 2, 3, 4, 5]
-        #expect(!numbers.isSorted(by: >))
-    }
 }

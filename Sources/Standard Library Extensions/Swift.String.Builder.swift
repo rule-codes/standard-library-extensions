@@ -1,7 +1,7 @@
 extension Swift.String {
 
     @resultBuilder
-    public enum Builder {
+    @frozen public enum Builder {
 
         @inlinable
         public static func buildExpression<S: StringProtocol>(_ expression: S) -> String {
@@ -22,9 +22,6 @@ extension Swift.String {
         public static func buildPartialBlock(first: Void) -> String {
             ""
         }
-
-        @inlinable
-        public static func buildPartialBlock(first: Never) -> String {}
 
         @inlinable
         public static func buildPartialBlock(accumulated: String, next: String) -> String {
@@ -77,20 +74,16 @@ extension Swift.String {
 
 extension Swift.String {
 
-    /// The lines, without their line breaks and without empty lines.
     @inlinable
     public var lines: [String] {
         pieces { $0.isNewline }
     }
 
-    /// The words: the runs of characters that are not white space.
     @inlinable
     public var words: [String] {
         pieces { $0.isWhitespace }
     }
 
-    /// The runs of characters between separators, as `split(whereSeparator:)` gives them, in one array made at
-    /// its size: the runs are counted first.
     @inlinable
     func pieces(separatedBy isSeparator: (Character) -> Bool) -> [String] {
         var count = 0

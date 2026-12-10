@@ -5,7 +5,7 @@ extension Swift.CollectionOfOne {
 extension Swift.CollectionOfOne {
 
     @resultBuilder
-    public enum Builder {
+    @frozen public enum Builder {
 
         @inlinable
         public static func buildExpression(_ expression: Element) -> Element {

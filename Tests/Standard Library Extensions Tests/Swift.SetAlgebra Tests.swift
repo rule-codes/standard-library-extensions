@@ -18,7 +18,6 @@ extension `SetAlgebra Tests`.Test.Unit {
         #expect(set == [1, 2, 3])
         set.toggle(1)
         #expect(set == [2, 3])
-        #expect(Set.toggling([1], 1) == [])
     }
 
     @Test

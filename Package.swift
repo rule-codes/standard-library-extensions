@@ -20,6 +20,10 @@ let package = Package(
             name: "Standard Library Extensions Span",
             targets: ["Standard Library Extensions Span"]
         ),
+        .library(
+            name: "Standard Library Extensions Test Support",
+            targets: ["Standard Library Extensions Test Support"]
+        ),
     ],
     dependencies: [],
     targets: [
@@ -32,10 +36,18 @@ let package = Package(
         .target(
             name: "Standard Library Extensions Span"
         ),
+        .target(
+            name: "Standard Library Extensions Test Support",
+            dependencies: [
+                .target(name: "Standard Library Extensions")
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Standard Library Extensions Tests",
             dependencies: [
-                .target(name: "Standard Library Extensions")
+                .target(name: "Standard Library Extensions"),
+                .target(name: "Standard Library Extensions Test Support"),
             ]
         ),
     ],

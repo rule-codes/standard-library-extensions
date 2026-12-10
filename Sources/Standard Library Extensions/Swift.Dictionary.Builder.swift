@@ -1,7 +1,7 @@
 extension Swift.Dictionary {
 
     @resultBuilder
-    public enum Builder {
+    @frozen public enum Builder {
 
         @inlinable
         public static func buildExpression(_ expression: (Key, Value)) -> [Key: Value] {
@@ -38,9 +38,6 @@ extension Swift.Dictionary {
         public static func buildPartialBlock(first: Void) -> [Key: Value] {
             [:]
         }
-
-        @inlinable
-        public static func buildPartialBlock(first: Never) -> [Key: Value] {}
 
         @inlinable
         public static func buildPartialBlock(

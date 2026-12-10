@@ -1,7 +1,5 @@
 extension Swift.RangeReplaceableCollection where Element: Hashable {
 
-    /// The elements in order, each the first time it appears. The elements kept and a table of them are held in
-    /// temporary storage, on the stack where they fit, so the one collection made is the result.
     @inlinable
     public func uniqued() -> Self {
         let count = self.count

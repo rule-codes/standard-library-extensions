@@ -1,7 +1,7 @@
 extension Swift.Bool.Builder {
 
     @resultBuilder
-    public enum `Any` {
+    @frozen public enum `Any` {
 
         @inlinable
         public static func buildExpression(_ expression: Bool) -> Bool {
@@ -17,9 +17,6 @@ extension Swift.Bool.Builder {
         public static func buildPartialBlock(first: Void) -> Bool {
             false
         }
-
-        @inlinable
-        public static func buildPartialBlock(first: Never) -> Bool {}
 
         @inlinable
         public static func buildPartialBlock(accumulated: Bool, next: Bool) -> Bool {

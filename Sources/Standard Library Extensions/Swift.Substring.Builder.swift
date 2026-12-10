@@ -1,7 +1,7 @@
 extension Swift.Substring {
 
     @resultBuilder
-    public enum Builder {
+    @frozen public enum Builder {
 
         @inlinable
         public static func buildExpression<S: StringProtocol>(_ expression: S) -> String {
@@ -22,9 +22,6 @@ extension Swift.Substring {
         public static func buildPartialBlock(first: Void) -> String {
             String.Builder.buildPartialBlock(first: first)
         }
-
-        @inlinable
-        public static func buildPartialBlock(first: Never) -> String {}
 
         @inlinable
         public static func buildPartialBlock(accumulated: String, next: String) -> String {

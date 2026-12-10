@@ -1,7 +1,7 @@
 extension Swift.Set {
 
     @resultBuilder
-    public enum Builder {
+    @frozen public enum Builder {
 
         @inlinable
         public static func buildExpression(_ expression: Element) -> Set<Element> {
@@ -38,9 +38,6 @@ extension Swift.Set {
         public static func buildPartialBlock(first: Void) -> Set<Element> {
             []
         }
-
-        @inlinable
-        public static func buildPartialBlock(first: Never) -> Set<Element> {}
 
         @inlinable
         public static func buildPartialBlock(

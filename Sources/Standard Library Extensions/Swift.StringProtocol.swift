@@ -33,12 +33,6 @@ extension Swift.StringProtocol {
     }
 
     @inlinable
-    @_disfavoredOverload
-    public func trimming(_ characterSet: Set<Character>) -> SubSequence {
-        Self.trimming(self, of: characterSet)
-    }
-
-    @inlinable
     public func trimming(_ characterSet: Set<Character>) -> String {
         String(Self.trimming(self, of: characterSet))
     }

@@ -14,7 +14,6 @@ extension Swift.AsyncThrowingStream where Failure == any Swift.Error {
 }
 
 extension Swift.AsyncThrowingStream.Pull {
-    /// The next element of the sequence, or nil at its end.
     func next() async throws(Base.Failure) -> Element? {
         try await iterator.next(isolation: nil)
     }

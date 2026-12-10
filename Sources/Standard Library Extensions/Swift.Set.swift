@@ -15,9 +15,4 @@ extension Swift.Set {
         let satisfying = filter(predicate)
         return (satisfying, subtracting(satisfying))
     }
-
-    @inlinable
-    public var cartesian: Cartesian {
-        Cartesian(base: self)
-    }
 }

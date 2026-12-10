@@ -1,8 +1,5 @@
 extension Swift.MutableCollection where Index == Int {
 
-    /// Moves the elements at `offsets` to `destination`, in their order, keeping the order of the others. The
-    /// offsets marked and the elements in their new order are held in temporary storage, on the stack where they
-    /// fit, and written back in place.
     @inlinable
     public mutating func move(offsets: some Swift.Sequence<Index>, to destination: Index) {
         precondition(destination >= startIndex && destination <= endIndex)

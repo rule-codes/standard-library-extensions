@@ -1,7 +1,7 @@
 extension Swift.ClosedRange {
 
     @resultBuilder
-    public enum Builder {
+    @frozen public enum Builder {
 
         @inlinable
         public static func buildExpression(_ expression: ClosedRange<Bound>) -> [ClosedRange<Bound>] {
@@ -29,9 +29,6 @@ extension Swift.ClosedRange {
         public static func buildPartialBlock(first: Void) -> [ClosedRange<Bound>] {
             []
         }
-
-        @inlinable
-        public static func buildPartialBlock(first: Never) -> [ClosedRange<Bound>] {}
 
         @inlinable
         public static func buildPartialBlock(

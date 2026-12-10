@@ -1,7 +1,7 @@
 extension Swift.ContiguousArray {
 
     @resultBuilder
-    public enum Builder {
+    @frozen public enum Builder {
 
         @inlinable
         public static func buildExpression(_ expression: Element) -> [Element] {
@@ -38,9 +38,6 @@ extension Swift.ContiguousArray {
         public static func buildPartialBlock(first: Void) -> [Element] {
             []
         }
-
-        @inlinable
-        public static func buildPartialBlock(first: Never) -> [Element] {}
 
         @inlinable
         public static func buildPartialBlock(

@@ -1,7 +1,7 @@
 extension Swift.Result.Builder {
 
     @resultBuilder
-    public enum All {
+    @frozen public enum All {
 
         @inlinable
         public static func buildExpression(_ expression: Success) -> Result<[Success], Failure> {
@@ -26,9 +26,6 @@ extension Swift.Result.Builder {
         public static func buildPartialBlock(first: Void) -> Result<[Success], Failure> {
             .success([])
         }
-
-        @inlinable
-        public static func buildPartialBlock(first: Never) -> Result<[Success], Failure> {}
 
         @inlinable
         public static func buildPartialBlock(
