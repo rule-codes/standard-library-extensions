@@ -92,12 +92,4 @@ extension Swift.Optional {
         guard let value = self, let otherValue = other else { return nil }
         return (value, otherValue)
     }
-
-    @inlinable
-    public func map<NewWrapped, E: Swift.Error>(
-        _ transform: (Wrapped) throws(E) -> NewWrapped
-    ) throws(E) -> NewWrapped? {
-        guard let value = self else { return nil }
-        return try transform(value)
-    }
 }
