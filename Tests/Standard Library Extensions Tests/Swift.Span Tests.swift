@@ -1,4 +1,5 @@
 import Standard_Library_Extensions
+import Standard_Library_Extensions_Span
 import Testing
 
 enum `Span Tests` {}
