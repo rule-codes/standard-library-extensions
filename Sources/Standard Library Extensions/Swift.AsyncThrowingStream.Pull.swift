@@ -1,8 +1,7 @@
 public import _Concurrency
 
 extension Swift.AsyncThrowingStream where Failure == any Swift.Error {
-    // swift-linter:disable:next unchecked sendable without reason
-    // REASON: the iterator a stream reads from; an unfolding stream calls `next()` once at a time, so it is never
+    // SAFETY: the iterator a stream reads from; an unfolding stream calls `next()` once at a time, so it is never
     // used by two at once.
     final class Pull<Base: AsyncSequence & Sendable>: @unchecked Sendable where Base.Element == Element {
         var iterator: Base.AsyncIterator

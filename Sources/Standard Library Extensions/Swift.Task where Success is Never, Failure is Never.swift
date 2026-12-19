@@ -4,8 +4,7 @@
 
     extension Swift.Task where Success == Never, Failure == Never {
         public static func never() async throws(_Concurrency::CancellationError) -> Never {
-            // swift-linter:disable:next lock without reason
-            // REASON: the cancellation handler runs synchronously and can race the continuation's store; the lock
+            // SAFETY: the cancellation handler runs synchronously and can race the continuation's store; the lock
             // makes the store and the check for cancellation one step, so the continuation resumes exactly once.
             let waiting = unsafe Mutex<UnsafeContinuation<Void, Never>?>(nil)
             await withTaskCancellationHandler {

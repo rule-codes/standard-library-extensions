@@ -20,8 +20,7 @@ extension Swift.Collection {
     }
 
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: the typed-throws form of the standard library's own withContiguousStorageIfAvailable, which only rethrows; the buffer is its signature.
+    @unsafe
     public func withContiguousStorageIfAvailable<T, E: Swift.Error>(
         body: (UnsafeBufferPointer<Element>) throws(E) -> T
     ) throws(E) -> T? {
