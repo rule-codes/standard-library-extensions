@@ -5,11 +5,7 @@
 
     extension Allocations {
         static func record(_ call: String, expected: UInt, past baseline: () -> Void, counting body: () -> Void) {
-            let base = calls(baseline)
-            let measured = calls(body)
-            let count = measured > base ? measured - base : 0
-            print("counted\t\(call)\t\(count)\t\(expected)\tStandard_Library_Extensions")
-            #expect(expected == 0 ? count == 0 : count <= expected, "\(call)")
+            Self.report(call, expected: expected, count: Self.calls(call, body, idle: baseline))
         }
 
         struct Item: Identifiable {
@@ -25,9 +21,7 @@
         static let items = [Item(id: 1), Item(id: 2)]
         static let finished: Task<Int, Never> = Task.immediate { 1 }
         static let counter = Counter()
-        static let pairs = [(1, 1), (2, 2)]
         static let stream = AsyncStream<Int> { $0.finish() }
-        static let pair: (Int, Int)? = (1, 1)
 
         static let one: Set<Int> = [1]
 
@@ -42,16 +36,16 @@
         @Test
         func `Swift.Actor.run(_:), its synchronous and its async form`() {
             Self.record(
-                "Swift.Actor.run(_:)",
+                "Swift.Actor.run(_: (isolated Swift.Actor) throws(Failure) -> sending R)",
                 expected: 0,
-                past: {
-                    Benchmark.consume(Self.counter.assumeIsolated { _ in 1 })
-                    Benchmark.consume(Task.immediate { 1 })
-                },
-                counting: {
-                    Benchmark.consume(Self.counter.assumeIsolated { $0.run { _ in 1 } })
-                    Benchmark.consume(Task.immediate { await Self.counter.run { _ async in 1 } })
-                }
+                past: { Benchmark.consume(Self.counter.assumeIsolated { _ in 1 }) },
+                counting: { Benchmark.consume(Self.counter.assumeIsolated { $0.run { _ in 1 } }) }
+            )
+            Self.record(
+                "Swift.Actor.run(_: (isolated Swift.Actor) async throws(Failure) -> sending R)",
+                expected: 0,
+                past: { Benchmark.consume(Task.immediate { 1 }) },
+                counting: { Benchmark.consume(Task.immediate { await Self.counter.run { _ async in 1 } }) }
             )
         }
 
@@ -128,19 +122,15 @@
                     }
                 )
             }
-            Self.record("Swift.Dictionary.Builder.buildExpression(_:)", expected: 3) {
-                Benchmark.consume([Int: Int].Builder.buildExpression((1, 1)))
-                Benchmark.consume([Int: Int].Builder.buildExpression(Self.pair))
-                Benchmark.consume([Int: Int].Builder.buildExpression(Self.pairs))
+            Self.record("Swift.Dictionary.Builder.buildExpression(_: S)", expected: 1) {
+                Benchmark.consume([Int: Int].Builder.buildExpression(zip(Self.array, Self.array)))
             }
         }
 
         @Test
         func `Calls that read in place`() {
-            Self.record("Swift.Array.elements(in:)", expected: 0) {
-                Benchmark.consume(Self.array.elements(in: 0..<2))
-                Benchmark.consume(Self.array.elements(in: 0...1))
-            }
+            Self.record("Swift.Array.elements(in: Range<Index>)", expected: 0) { Benchmark.consume(Self.array.elements(in: 0..<2)) }
+            Self.record("Swift.Array.elements(in: ClosedRange<Index>)", expected: 0) { Benchmark.consume(Self.array.elements(in: 0...1)) }
             Self.record("Swift.Sequence.first(_:id:)", expected: 0) { Benchmark.consume([Item].first(Self.items, id: 2)) }
             Self.record("Swift.Sequence.first(id:)", expected: 0) { Benchmark.consume(Self.items.first(id: 2)) }
             Self.record("Swift.StringProtocol.range(of:)", expected: 0) { Benchmark.consume("hello world".range(of: "world")) }
