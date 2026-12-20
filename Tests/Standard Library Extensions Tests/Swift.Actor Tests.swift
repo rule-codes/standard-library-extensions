@@ -72,7 +72,7 @@ extension `Actor Tests` {
 }
 
 extension `Actor Tests`.Test.Unit {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Synchronous multi-step access`() async {
         let counter = Counter()
 
@@ -84,7 +84,7 @@ extension `Actor Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Returns Sendable value across isolation boundary`() async {
         let counter = Counter()
 
@@ -96,7 +96,7 @@ extension `Actor Tests`.Test.Unit {
         #expect(result == 1)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Propagates typed error`() async {
         let counter = Counter()
 
@@ -107,7 +107,7 @@ extension `Actor Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `No interleaving during run`() async {
         let counter = Counter()
 
@@ -135,7 +135,7 @@ extension `Actor Tests`.Test.Unit {
 }
 
 extension `Actor Tests`.Test.Unit {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Cross-actor call inside run`() async {
         let counter = Counter()
         let observer = Observer()
@@ -149,7 +149,7 @@ extension `Actor Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Returns value from async closure`() async {
         let counter = Counter()
         let observer = Observer()
@@ -162,7 +162,7 @@ extension `Actor Tests`.Test.Unit {
         #expect(result == 1)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Propagates typed error from async closure`() async {
         let counter = Counter()
         let observer = Observer()
@@ -178,7 +178,7 @@ extension `Actor Tests`.Test.Unit {
 }
 
 extension `Actor Tests`.Test.Unit {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Non-Sendable value constructed inline`() async {
         let holder = Holder()
 
@@ -189,7 +189,7 @@ extension `Actor Tests`.Test.Unit {
         #expect(box.value == 7)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Non-Sendable tuple constructed inline`() async {
         let holder = Holder()
 
@@ -201,7 +201,7 @@ extension `Actor Tests`.Test.Unit {
         #expect(b.value == 2)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Non-Sendable array constructed inline`() async {
         let holder = Holder()
 
@@ -215,7 +215,7 @@ extension `Actor Tests`.Test.Unit {
 }
 
 extension `Actor Tests`.Test.Unit {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Returns Sendable noncopyable resource`() async {
         let factory = Factory()
 
@@ -226,7 +226,7 @@ extension `Actor Tests`.Test.Unit {
         #expect(resource.id == 1)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Returns non-Sendable noncopyable handle`() async {
         let factory = Factory()
 
@@ -237,7 +237,7 @@ extension `Actor Tests`.Test.Unit {
         #expect(handle.fd == 1)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Typed throws with noncopyable return`() async {
         let factory = Factory()
 
@@ -251,7 +251,7 @@ extension `Actor Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Multi-step producing noncopyable result`() async {
         let factory = Factory()
 
@@ -268,7 +268,7 @@ extension `Actor Tests`.Test.Unit {
 }
 
 extension `Actor Tests`.Test.Unit {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Cross-actor call with noncopyable return`() async {
         let factory = Factory()
         let observer = Observer()

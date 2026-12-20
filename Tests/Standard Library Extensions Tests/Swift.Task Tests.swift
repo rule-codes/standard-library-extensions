@@ -11,13 +11,13 @@ extension `Task Tests` {
 }
 
 extension `Task Tests`.Test.Unit {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `cancellableValue gives the task's value`() async {
         let task = Task { 5 }
         #expect(await task.cancellableValue == 5)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `cancellableValue cancels the task when its waiter is cancelled`() async {
         let inner = Task<Bool, Never> {
             do {
@@ -31,7 +31,7 @@ extension `Task Tests`.Test.Unit {
         #expect(await outer.value == true)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `never throws at once in a task that is already cancelled`() async {
         let waiting = Task<Bool, Never> {
             unsafe withUnsafeCurrentTask { unsafe $0?.cancel() }
@@ -44,7 +44,7 @@ extension `Task Tests`.Test.Unit {
         #expect(await waiting.value == true)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `never throws when its task is cancelled while it waits`() async throws {
         let waiting = Task<Bool, Never> {
             do {

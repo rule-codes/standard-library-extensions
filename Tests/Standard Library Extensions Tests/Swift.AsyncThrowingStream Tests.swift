@@ -11,7 +11,7 @@ extension `AsyncThrowingStream Tests` {
 }
 
 extension `AsyncThrowingStream Tests`.Test.Unit {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `A stream over a sequence yields its elements in order`() async throws {
         let base = AsyncStream<Int> { continuation in
             for element in [1, 2, 3] { continuation.yield(element) }
@@ -24,7 +24,7 @@ extension `AsyncThrowingStream Tests`.Test.Unit {
         #expect(collected == [1, 2, 3])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `A stream passes on the error its base throws`() async {
         struct Failure: Swift.Error, Equatable {}
         let base = AsyncThrowingStream<Int, any Swift.Error> { continuation in

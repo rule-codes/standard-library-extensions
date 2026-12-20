@@ -144,12 +144,12 @@ extension `Laws Tests`.Test.Unit {
         #expect(Laws.unit(Listed(values: [0x0123_4567_89AB_CDEF])))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a synchronous run is one isolated step`() async {
         #expect(await Laws.actor(Counter(), read: { $0.count }, write: { $0.set($1) }))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a stream gives the elements and the error of its base`() async {
         #expect(await Laws.stream { Failing(count: 3) })
         #expect(
