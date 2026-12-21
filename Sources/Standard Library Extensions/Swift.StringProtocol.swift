@@ -1,46 +1,6 @@
 extension Swift.StringProtocol {
 
     @inlinable
-    public static func trimming(
-        _ string: Self,
-        where predicate: (Character) -> Bool
-    ) -> SubSequence {
-        var start = string.startIndex
-        var end = string.endIndex
-
-        while start < end, predicate(string[start]) {
-            start = string.index(after: start)
-        }
-
-        while end > start, predicate(string[string.index(before: end)]) {
-            end = string.index(before: end)
-        }
-
-        return string[start..<end]
-    }
-
-    @inlinable
-    public static func trimming(
-        _ string: Self,
-        of characterSet: Set<Character>
-    ) -> SubSequence {
-        trimming(string, where: characterSet.contains)
-    }
-
-    @inlinable
-    public func trimming(where predicate: (Character) -> Bool) -> SubSequence {
-        Self.trimming(self, where: predicate)
-    }
-
-    @inlinable
-    public func trimming(_ characterSet: Set<Character>) -> String {
-        String(Self.trimming(self, of: characterSet))
-    }
-}
-
-extension Swift.StringProtocol {
-
-    @inlinable
     public static func removing(_ string: Self, prefix: some StringProtocol) -> SubSequence? {
         string.hasPrefix(prefix) ? string.dropFirst(prefix.count) : nil
     }

@@ -36,15 +36,35 @@ extension `Collection Trimming Tests`.Test.Unit {
     }
 
     @Test
+    func `trimming keeps interior matching elements`() {
+        #expect([0, 1, 0, 2, 0].trimming([0]) == [1, 0, 2])
+    }
+
+    @Test
+    func `trimming with a predicate matches the set form`() {
+        let values = [9, 5, 1, 2, 5, 9]
+        let set: Set<Int> = [5, 9]
+        #expect(values.trimming(set) == values.trimming(where: set.contains))
+        #expect(values.trimming(set) == [1, 2])
+    }
+
+    @Test
+    func `trimming an empty collection or only matching elements yields an empty subsequence`() {
+        #expect([Int]().trimming([0]).isEmpty)
+        #expect([0, 0, 0].trimming([0]).isEmpty)
+    }
+
+    @Test
+    func `trimming with an empty set changes nothing`() {
+        #expect([1, 2].trimming(Set<Int>()) == [1, 2])
+    }
+
+    @Test
     func `a string is trimmed of characters`() {
         let set: Set<Character> = [" ", "-"]
-        #expect(String.trimming(" -a- ", where: { $0 == " " }) == "-a-")
-        #expect(String.trimming(" -a- ", of: set) == "a")
-        #expect(" -a- ".trimming(where: { $0 == "-" || $0 == " " }) == "a")
-        let substring: Substring = " -a- ".trimming(set)
-        let string: String = " -a- ".trimming(set)
-        #expect(substring == "a")
-        #expect(string == "a")
+        #expect(" -a- ".trimming(where: { $0 == " " }) == "-a-")
+        #expect(" -a- ".trimming(set) == "a")
+        #expect(" -a- ".dropFirst().trimming(set) == "a")
     }
 
     @Test
