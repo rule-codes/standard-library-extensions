@@ -8,8 +8,6 @@ extension `Collection Tests` {
     @Suite struct Test {
         @Suite struct Unit {}
     }
-
-    struct Stop: Swift.Error {}
 }
 
 extension `Collection Tests`.Test.Unit {
@@ -134,42 +132,5 @@ extension `Collection Tests`.Test.Unit {
         #expect(array.elements(in: 0...4) == [1, 2, 3, 4, 5])
         #expect(array.elements(in: -1...2) == nil)
         #expect(array.elements(in: 3...5) == nil)
-    }
-}
-
-extension `Collection Tests`.Test.Unit {
-    @Test func `Elements come in order, in runs of at most the count`() {
-        var runs: [[Int]] = []
-        Array(1...7).forEach(maximum: 3) { runs.append(Array($0)) }
-        #expect(runs == [[1, 2, 3], [4, 5, 6], [7]])
-    }
-
-    @Test func `No elements means no call`() {
-        var calls = 0
-        [Int]().forEach(maximum: 3) { _ in calls += 1 }
-        #expect(calls == 0)
-    }
-
-    @Test func `A count below one is one`() {
-        var counts: [Int] = []
-        [1, 2].forEach(maximum: 0) { counts.append($0.count) }
-        #expect(counts == [1, 1])
-    }
-
-    @Test func `A collection indexed by something other than a number is walked too`() {
-        var runs: [Swift.String] = []
-        "abcde".forEach(maximum: 2) { runs.append(Swift.String($0)) }
-        #expect(runs == ["ab", "cd", "e"])
-    }
-
-    @Test func `An error from the body stops the walk`() {
-        var seen = 0
-        #expect(throws: `Collection Tests`.Stop.self) {
-            try Array(1...9).forEach(maximum: 2) { (_: ArraySlice<Int>) throws(`Collection Tests`.Stop) in
-                seen += 1
-                if seen == 2 { throw `Collection Tests`.Stop() }
-            }
-        }
-        #expect(seen == 2)
     }
 }

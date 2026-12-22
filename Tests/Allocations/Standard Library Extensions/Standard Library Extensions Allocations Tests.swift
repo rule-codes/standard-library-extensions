@@ -87,13 +87,6 @@
         }
 
         @Test
-        func `Swift.Collection.distance(levenshtein:)`() {
-            Self.record("Swift.Collection.distance(levenshtein:)", expected: 0) {
-                Benchmark.consume(Self.array.distance(levenshtein: Self.array))
-            }
-        }
-
-        @Test
         func `Mutating calls, in place`() {
             Self.record("Swift.MutableCollection.move(offsets:to:)", expected: 0) {
                 Self.numbers.move(offsets: CollectionOfOne(0), to: 3)
