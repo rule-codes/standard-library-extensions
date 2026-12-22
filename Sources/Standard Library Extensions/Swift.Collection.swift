@@ -15,6 +15,20 @@ extension Swift.Collection {
     }
 
     @inlinable
+    public func forEach<Failure: Swift.Error>(
+        maximum count: Int,
+        _ body: (SubSequence) throws(Failure) -> Void
+    ) throws(Failure) {
+        let step = Swift.max(1, count)
+        var start = startIndex
+        while start != endIndex {
+            let end = index(start, offsetBy: step, limitedBy: endIndex) ?? endIndex
+            try body(self[start..<end])
+            start = end
+        }
+    }
+
+    @inlinable
     public func split(at index: Index) -> (SubSequence, SubSequence) {
         (self[startIndex..<index], self[index..<endIndex])
     }
