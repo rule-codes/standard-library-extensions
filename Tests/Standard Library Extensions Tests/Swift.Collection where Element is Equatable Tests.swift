@@ -12,6 +12,7 @@ struct `Swift.Collection where Element is Equatable Tests` {
         ("sitting", "kitten", 3),
         ("buld", "build", 1),
         ("cafe", "café", 1),
+        ("é", "e\u{301}", 0),
     ])
     func `The Levenshtein distance counts insertions, deletions and substitutions`(
         source: String,
