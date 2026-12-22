@@ -32,6 +32,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### Standard_Library_Extensions
 
 - `Array.Builder` (enum)
+- `Array.Sections` (struct)
+- `Array.Sections.Index` (typealias)
+- `Array.Sections.Section` (struct)
+- `Array.Sections.Section.Index` (typealias)
 - `ArraySlice.Builder` (enum)
 - `Bool.Builder` (enum)
 - `Bool.Builder.All` (enum)

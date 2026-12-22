@@ -1,0 +1,41 @@
+import Standard_Library_Extensions
+import Testing
+
+@Suite
+struct `Swift.Array.Sections Tests` {
+    private let rows = [("Milk", "Home"), ("Report", "Work"), ("Bread", "Home"), ("Invoice", "Work")]
+
+    @Test
+    func `sections stand in the order their names first appear`() {
+        let sections = [String].Sections<String>(sectioned: rows)
+        #expect(sections.names == ["Home", "Work"])
+        #expect(sections.elements == ["Milk", "Report", "Bread", "Invoice"])
+        #expect(sections.map { Array($0) } == [["Milk", "Bread"], ["Report", "Invoice"]])
+    }
+
+    @Test
+    func `a section is found by its name`() {
+        let sections = [String].Sections<String>(sectioned: rows)
+        #expect(sections[sectionName: "Work"].map { Array($0) } == ["Report", "Invoice"])
+        #expect(sections.index(ofSectionNamed: "Work") == 1)
+        #expect(sections.contains(sectionName: "Home"))
+        #expect(!sections.contains(sectionName: "Health"))
+        #expect(sections[sectionName: "Health"] == nil)
+    }
+
+    @Test
+    func `one named run is one section, and no elements make none`() {
+        let one = [Int].Sections<String>(elements: [1, 2], sectionName: "All")
+        #expect(one.names == ["All"])
+        #expect(one.map { Array($0) } == [[1, 2]])
+        #expect([Int].Sections<String>(elements: [], sectionName: "All").isEmpty)
+        #expect([Int].Sections<String>().isEmpty)
+    }
+
+    @Test
+    func `equality compares each section by name and elements`() {
+        let sections = [String].Sections<String>(sectioned: rows)
+        #expect(sections == [String].Sections<String>(sectioned: rows))
+        #expect(sections != [String].Sections<String>(sectioned: rows.reversed()))
+    }
+}
