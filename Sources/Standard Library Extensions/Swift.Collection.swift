@@ -80,3 +80,20 @@ extension Swift.Collection {
         return self[start..<end]
     }
 }
+
+extension Swift.Collection {
+
+    @inlinable
+    public func index(afterPrefix predicate: (Element) -> Bool) -> Index {
+        var end = startIndex
+        while end != endIndex, predicate(self[end]) {
+            formIndex(after: &end)
+        }
+        return end
+    }
+
+    @inlinable
+    public func indexed() -> LazyMapSequence<Indices, (index: Index, element: Element)> {
+        indices.lazy.map { (index: $0, element: self[$0]) }
+    }
+}

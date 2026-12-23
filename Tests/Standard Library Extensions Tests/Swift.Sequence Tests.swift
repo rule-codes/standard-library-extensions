@@ -212,3 +212,40 @@ extension `Sequence Tests`.Test.Unit {
         #expect(parts.failing == array.filter { !$0.key.isMultiple(of: 2) })
     }
 }
+
+extension `Sequence Tests`.Test.Unit {
+    @Test
+    func `Elements with different keys are found by their keys`() throws {
+        let words = ["one", "three", "seventeen"]
+        let keyed = try words.keyed(by: \.count)
+        #expect(keyed == [3: "one", 5: "three", 9: "seventeen"])
+    }
+
+    @Test
+    func `The first key that comes again is the error`() {
+        #expect(throws: [Int: String].Duplicate(key: 3)) {
+            try ["one", "three", "two", "seven"].keyed(by: \.count)
+        }
+    }
+
+    @Test
+    func `A rule settles equal keys in order`() {
+        let words = ["one", "three", "two", "six"]
+        #expect(words.keyed(by: \.count, uniquing: { $0 + $1 }) == [3: "onetwosix", 5: "three"])
+        #expect(words.keyed(by: \.count, uniquing: { first, _ in first }) == [3: "one", 5: "three"])
+        #expect(words.keyed(by: \.count, uniquing: { _, last in last }) == [3: "six", 5: "three"])
+    }
+
+    @Test
+    func `No elements give no entries`() throws {
+        #expect(try [String]().keyed(by: \.count).isEmpty)
+        #expect([String]().keyed(by: \.count, uniquing: { first, _ in first }).isEmpty)
+    }
+
+    @Test
+    func `An optional element that is nothing still counts as present`() {
+        #expect(throws: [Bool: Int?].Duplicate(key: true)) {
+            try [Int?.none, .none].keyed(by: { $0 == nil })
+        }
+    }
+}

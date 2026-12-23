@@ -108,3 +108,42 @@ extension Swift.Sequence {
         return kept.prefix(count).map { $0.element }
     }
 }
+
+extension Swift.Sequence {
+
+    @inlinable
+    public func keyed<Key: Hashable & Sendable>(
+        by key: (Element) -> Key
+    ) throws([Key: Element].Duplicate) -> [Key: Element] {
+        var result: [Key: Element] = [:]
+        result.reserveCapacity(underestimatedCount)
+        for element in self {
+            let key = key(element)
+            guard result.updateValue(element, forKey: key) == nil else {
+                throw [Key: Element].Duplicate(key: key)
+            }
+        }
+        return result
+    }
+
+    @inlinable
+    public func keyed<Key: Hashable>(
+        by key: (Element) -> Key,
+        uniquing combine: (_ earlier: Element, _ later: Element) -> Element
+    ) -> [Key: Element] {
+        var result: [Key: Element] = [:]
+        result.reserveCapacity(underestimatedCount)
+        for element in self {
+            let key = key(element)
+            let settled = result[key].map { combine($0, element) } ?? element
+            result.updateValue(settled, forKey: key)
+        }
+        return result
+    }
+
+    @inlinable
+    public func sorted(by first: [Element].Criterion, _ rest: [Element].Criterion...) -> [Element] {
+        let criteria = [first] + rest
+        return sorted { [Element].Criterion.precedes($0, $1, by: criteria) }
+    }
+}

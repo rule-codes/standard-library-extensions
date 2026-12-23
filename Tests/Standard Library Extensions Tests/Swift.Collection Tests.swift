@@ -150,3 +150,51 @@ extension `Collection Tests`.Test.Unit {
         }
     }
 }
+
+extension `Collection Tests`.Test.Unit {
+    @Test
+    func `Each element comes with its own index`() {
+        let slice = ["a", "b", "c", "d"][1..<4]
+        let pairs = Array(slice.indexed())
+        #expect(pairs.map(\.index) == [1, 2, 3])
+        #expect(pairs.map(\.element) == ["b", "c", "d"])
+        #expect([Int]().indexed().isEmpty)
+    }
+
+    @Test
+    func `The indices of text lead back to its characters`() {
+        let text = "héllo"
+        for (index, element) in text.indexed() {
+            #expect(text[index] == element)
+        }
+        #expect(String(text.indexed().map(\.element)) == text)
+    }
+
+    @Test
+    func `A random access base stays random access and is read only where it is asked`() {
+        func last(_ pairs: some RandomAccessCollection<(index: Int, element: Int)>) -> (index: Int, element: Int)? {
+            pairs.last
+        }
+        var reads = 0
+        let base = Counting(count: 1_000_000) { reads += 1 }
+        let pair = last(base.indexed())
+        #expect(pair?.index == 999_999)
+        #expect(pair?.element == 1_999_998)
+        #expect(reads == 1)
+    }
+}
+
+extension `Collection Tests`.Test.Unit {
+    struct Counting: RandomAccessCollection {
+        let count: Int
+        let read: () -> Void
+
+        var startIndex: Int { 0 }
+        var endIndex: Int { count }
+
+        subscript(position: Int) -> Int {
+            read()
+            return position * 2
+        }
+    }
+}
