@@ -1,6 +1,5 @@
-import Testing
-
 import Standard_Library_Extensions
+import Testing
 
 @Suite
 struct `Swift.RangeReplaceableCollection where Element is Equatable Tests` {
