@@ -9,6 +9,7 @@ struct `Swift.Array.Sections Tests` {
     func `sections stand in the order their names first appear`() {
         let sections = [String].Sections<String>(sectioned: rows)
         #expect(sections.names == ["Home", "Work"])
+        #expect(sections.map(\.id) == ["Home", "Work"])
         #expect(sections.elements == ["Milk", "Report", "Bread", "Invoice"])
         #expect(sections.map { Array($0) } == [["Milk", "Bread"], ["Report", "Invoice"]])
     }
