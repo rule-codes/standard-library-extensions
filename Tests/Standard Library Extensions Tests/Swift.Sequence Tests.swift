@@ -146,3 +146,69 @@ extension `Sequence Tests`.Test.Unit {
         #expect(result.values.allSatisfy { $0 == 1 })
     }
 }
+
+private struct Seeded: Swift.RandomNumberGenerator {
+    var state: UInt64
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var mixed = state
+        mixed = (mixed ^ (mixed >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
+        return mixed ^ (mixed >> 31)
+    }
+}
+
+private struct Item: Equatable {
+    let key: Int
+    let position: Int
+}
+
+private func items(_ length: Int, keys: Int, seed: UInt64) -> [Item] {
+    var generator = Seeded(state: seed)
+    return (0..<length).map { Item(key: Int.random(in: 0..<keys, using: &generator), position: $0) }
+}
+
+private func ascends(_ left: Item, _ right: Item) -> Bool {
+    left.key < right.key
+}
+
+private func ordered(_ array: [Item]) -> [Item] {
+    array.sorted { ($0.key, $0.position) < ($1.key, $1.position) }
+}
+
+extension `Sequence Tests`.Test.Unit {
+    @Test(arguments: [0, 1, 2, 7, 64, 200])
+    func `Least and greatest match a stable sort`(length: Int) {
+        let array = items(length, keys: 5, seed: UInt64(length))
+        let sorted = ordered(array)
+        for count in [0, 1, 2, 3, length / 2, length, length + 3] {
+            #expect(array.min(count: count, by: ascends) == Array(sorted.prefix(count)))
+            #expect(array.max(count: count, by: ascends) == Array(sorted.suffix(count)))
+        }
+        let extremes = array.extremes(by: ascends)
+        #expect(extremes?.min == sorted.first)
+        #expect(extremes?.max == sorted.last)
+    }
+
+    @Test
+    func `The least few cost about one comparison for each element`() {
+        var generator = Seeded(state: 7)
+        let numbers = (0..<10_000).map { _ in Int.random(in: 0..<1_000_000, using: &generator) }
+        var comparisons = 0
+        let least = numbers.min(count: 10) {
+            comparisons += 1
+            return $0 < $1
+        }
+        #expect(least == Array(numbers.sorted().prefix(10)))
+        #expect(comparisons < 12_000)
+    }
+
+    @Test
+    func `Partitioning into two arrays matches filtering`() {
+        let array = items(100, keys: 4, seed: 3)
+        let parts = array.partitioned { $0.key.isMultiple(of: 2) }
+        #expect(parts.satisfying == array.filter { $0.key.isMultiple(of: 2) })
+        #expect(parts.failing == array.filter { !$0.key.isMultiple(of: 2) })
+    }
+}

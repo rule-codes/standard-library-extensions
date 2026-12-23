@@ -55,3 +55,69 @@ extension `MutableCollection Tests`.Test.Unit {
         #expect(moved == ContiguousArray([3, 1, 2]))
     }
 }
+
+private func ranges(_ length: Int) -> [Range<Int>] {
+    (0...length).flatMap { low in (low...length).map { low..<$0 } }
+}
+
+private func numbers(_ length: Int) -> [Int] {
+    (0..<length).map { ($0 &* 31 &+ 7) % 5 * 100 + $0 }
+}
+
+private func even(_ value: Int) -> Bool {
+    (value / 100).isMultiple(of: 2)
+}
+
+extension `MutableCollection Tests`.Test.Unit {
+    @Test(arguments: [0, 1, 6, 13])
+    func `Rotating a subrange swaps its two parts`(length: Int) {
+        let array = numbers(length)
+        for range in ranges(length) {
+            for start in range.lowerBound...range.upperBound {
+                var rotated = array
+                let position = rotated.rotate(in: range, to: start)
+                var expected = array
+                expected.replaceSubrange(range, with: array[start..<range.upperBound] + array[range.lowerBound..<start])
+                #expect(rotated == expected)
+                #expect(position == range.lowerBound + (range.upperBound - start))
+            }
+        }
+    }
+
+    @Test
+    func `Rotating a whole collection gives where the old first element went`() {
+        var array = [1, 2, 3, 4, 5]
+        #expect(array.rotate(to: 2) == 3)
+        #expect(array == [3, 4, 5, 1, 2])
+    }
+
+    @Test(arguments: [0, 1, 6, 13])
+    func `Separating and partitioning a subrange agree with filtering`(length: Int) {
+        let array = numbers(length)
+        for range in ranges(length) {
+            let kept = array[range].filter { !even($0) }
+            let gathered = array[range].filter(even)
+            let boundary = range.lowerBound + kept.count
+
+            var separated = array
+            #expect(separated.separate(in: range, where: even) == boundary)
+            var expected = array
+            expected.replaceSubrange(range, with: kept + gathered)
+            #expect(separated == expected)
+
+            var partitioned = array
+            #expect(partitioned.partition(in: range, where: even) == boundary)
+            #expect(partitioned[range.lowerBound..<boundary].sorted() == kept.sorted())
+            #expect(partitioned[boundary..<range.upperBound].sorted() == gathered.sorted())
+            #expect(partitioned[..<range.lowerBound] == array[..<range.lowerBound])
+            #expect(partitioned[range.upperBound...] == array[range.upperBound...])
+        }
+    }
+
+    @Test
+    func `Separating a whole collection keeps both orders`() {
+        var array = [1, 2, 3, 4, 5, 6]
+        #expect(array.separate { $0.isMultiple(of: 2) } == 3)
+        #expect(array == [1, 3, 5, 2, 4, 6])
+    }
+}

@@ -134,3 +134,19 @@ extension `Collection Tests`.Test.Unit {
         #expect(array.elements(in: 3...5) == nil)
     }
 }
+
+extension `Collection Tests`.Test.Unit {
+    @Test(arguments: [0, 1, 2, 9, 100])
+    func `The partitioning index is the first element that passes`(length: Int) {
+        let array = Array(0..<length)
+        for boundary in 0...length {
+            var calls = 0
+            let found = array.index(partitioning: {
+                calls += 1
+                return $0 >= boundary
+            })
+            #expect(found == boundary)
+            #expect(calls <= Int.bitWidth - length.leadingZeroBitCount)
+        }
+    }
+}

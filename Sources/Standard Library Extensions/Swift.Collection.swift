@@ -20,6 +20,23 @@ extension Swift.Collection {
     }
 
     @inlinable
+    public func index(partitioning predicate: (Element) -> Bool) -> Index {
+        var low = startIndex
+        var length = distance(from: startIndex, to: endIndex)
+        while length > 0 {
+            let half = length / 2
+            let middle = index(low, offsetBy: half)
+            if predicate(self[middle]) {
+                length = half
+            } else {
+                low = index(after: middle)
+                length -= half + 1
+            }
+        }
+        return low
+    }
+
+    @inlinable
     @unsafe
     public func withContiguousStorageIfAvailable<T, E: Swift.Error>(
         body: (UnsafeBufferPointer<Element>) throws(E) -> T
