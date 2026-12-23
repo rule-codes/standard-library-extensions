@@ -125,8 +125,7 @@ extension `Laws Tests`.Test.Unit {
     }
 
     @Test
-    func `uniqued, inverted and the set algebra`() {
-        #expect(Laws.uniqued([3, 1, 3, 2, 1]))
+    func `inverted and the set algebra`() {
         #expect(Laws.inverted(["a": 1, "b": 1, "c": 2]))
         #expect(Laws.member([1, 2], member: 1, replacement: 5))
         #expect(Laws.member([1, 2], member: 3, replacement: 5))

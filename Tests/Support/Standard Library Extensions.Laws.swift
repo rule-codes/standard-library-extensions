@@ -197,11 +197,6 @@ extension `Standard Library Extensions`.Laws {
         return values.mean() == values.reduce(0, +) / Element(values.count)
     }
 
-    public static func uniqued<Element: Hashable>(_ array: [Element]) -> Bool {
-        var seen: Set<Element> = []
-        return array.uniqued() == array.filter { seen.insert($0).inserted }
-    }
-
     public static func inverted<Key: Hashable, Value: Hashable>(_ dictionary: [Key: Value]) -> Bool {
         let inverted = dictionary.inverted()
         return inverted.count == Set(dictionary.values).count

@@ -91,5 +91,4 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `` `Standard Library Extensions`.Laws.set(_:_:) ``
 - `` `Standard Library Extensions`.Laws.stream(_:) ``
 - `` `Standard Library Extensions`.Laws.string(joining:_:) ``
-- `` `Standard Library Extensions`.Laws.uniqued(_:) ``
 - `` `Standard Library Extensions`.Laws.unit(_:) ``
