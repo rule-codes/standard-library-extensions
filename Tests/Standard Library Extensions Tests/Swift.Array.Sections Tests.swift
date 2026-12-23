@@ -28,6 +28,10 @@ struct `Swift.Array.Sections Tests` {
         let one = [Int].Sections<String>(elements: [1, 2], sectionName: "All")
         #expect(one.names == ["All"])
         #expect(one.map { Array($0) } == [[1, 2]])
+        #expect(one[sectionName: "All"].map { Array($0) } == [1, 2])
+        #expect(one.index(ofSectionNamed: "All") == 0)
+        #expect(!one.contains(sectionName: "None"))
+        #expect(one == [Int].Sections<String>(sectioned: [(1, "All"), (2, "All")]))
         #expect([Int].Sections<String>(elements: [], sectionName: "All").isEmpty)
         #expect([Int].Sections<String>().isEmpty)
     }

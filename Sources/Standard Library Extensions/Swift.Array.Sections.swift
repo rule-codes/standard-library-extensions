@@ -17,8 +17,8 @@ extension Swift.Array {
         public init(elements: [Element], sectionName: SectionName) {
             self.elements = elements
             names = elements.isEmpty ? [] : [sectionName]
-            positions = elements.isEmpty ? [] : [Positions(range: elements.indices)]
-            positionByName = elements.isEmpty ? [:] : [sectionName: 0]
+            positions = []
+            positionByName = [:]
         }
 
         public init(sectioned rows: some Swift.Sequence<(Element, SectionName)>) {
@@ -41,15 +41,15 @@ extension Swift.Array {
 
 extension Swift.Array.Sections {
     public subscript(sectionName name: SectionName) -> Section? {
-        positionByName[name].map { self[$0] }
+        index(ofSectionNamed: name).map { self[$0] }
     }
 
     public func contains(sectionName name: SectionName) -> Swift.Bool {
-        positionByName[name] != nil
+        index(ofSectionNamed: name) != nil
     }
 
     public func index(ofSectionNamed name: SectionName) -> Index? {
-        positionByName[name]
+        positionByName.isEmpty ? names.firstIndex(of: name) : positionByName[name]
     }
 }
 
@@ -61,7 +61,11 @@ extension Swift.Array.Sections: Swift.RandomAccessCollection {
     public var endIndex: Index { names.count }
 
     public subscript(position: Index) -> Section {
-        Section(name: names[position], base: elements, positions: positions[position])
+        Section(
+            name: names[position],
+            base: elements,
+            positions: positions.isEmpty ? Positions(range: elements.indices) : positions[position]
+        )
     }
 }
 

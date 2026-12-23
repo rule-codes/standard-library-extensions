@@ -24,6 +24,7 @@
         static let stream = AsyncStream<Int> { $0.finish() }
 
         static let one: Set<Int> = [1]
+        static let sections = [Int].Sections<String>(elements: [1, 2], sectionName: "All")
 
         static func trimmed<C: Swift.Collection>(_ collection: C) -> C.SubSequence where C.Element == Int {
             collection.trimming(Self.one)
@@ -155,6 +156,20 @@
             Self.record("Swift.CollectionOfOne.Builder.buildFinalResult(_:)", expected: 0) { Benchmark.consume(Builder.buildFinalResult(1)) }
             Self.record("Swift.CollectionOfOne.init(_:)", expected: 0) {
                 Benchmark.consume(CollectionOfOne<Int> { 1 })
+            }
+        }
+
+        @Test
+        func `Swift.Array.Sections.subscript(_:)`() {
+            Self.record("Swift.Array.Sections.subscript(_:)", expected: 0) { Benchmark.consume(Self.sections[0]) }
+        }
+
+        // CEILING: The names of the sections are a public array, which one name takes storage for: part of the collection
+        //   the caller asks for.
+        @Test
+        func `Swift.Array.Sections.init(elements:sectionName:)`() {
+            Self.record("Swift.Array.Sections.init(elements:sectionName:)", expected: 1) {
+                Benchmark.consume([Int].Sections<String>(elements: Self.array, sectionName: "All"))
             }
         }
 
