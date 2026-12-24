@@ -76,6 +76,7 @@ extension Swift.Range {
 extension Swift.Range where Bound: Strideable {
 
     @inlinable
+    @_disfavoredOverload
     public func overlap(_ other: Range<Bound>) -> Range<Bound>? {
         let lower = Swift.max(lowerBound, other.lowerBound)
         let upper = Swift.min(upperBound, other.upperBound)
@@ -85,6 +86,7 @@ extension Swift.Range where Bound: Strideable {
     }
 
     @inlinable
+    @_disfavoredOverload
     public func split(at point: Bound) -> (lower: Range<Bound>, upper: Range<Bound>)? {
         guard contains(point), point != lowerBound else { return nil }
         return (lowerBound..<point, point..<upperBound)

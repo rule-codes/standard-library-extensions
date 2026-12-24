@@ -1,6 +1,7 @@
 extension Swift.Sequence {
 
     @inlinable
+    @_disfavoredOverload
     public func moving<Result: RangeReplaceableCollection & MutableCollection>(
         offsets: some Swift.Sequence<Result.Index>,
         to destination: Result.Index
@@ -14,6 +15,7 @@ extension Swift.Sequence {
 extension Swift.Sequence {
 
     @inlinable
+    @_disfavoredOverload
     public func min<E: Swift.Error>(
         count: Int,
         by areInIncreasingOrder: (Element, Element) throws(E) -> Bool
@@ -22,6 +24,7 @@ extension Swift.Sequence {
     }
 
     @inlinable
+    @_disfavoredOverload
     public func max<E: Swift.Error>(
         count: Int,
         by areInIncreasingOrder: (Element, Element) throws(E) -> Bool
@@ -30,6 +33,7 @@ extension Swift.Sequence {
     }
 
     @inlinable
+    @_disfavoredOverload
     public func extremes<E: Swift.Error>(
         by areInIncreasingOrder: (Element, Element) throws(E) -> Bool
     ) throws(E) -> (min: Element, max: Element)? {
@@ -54,6 +58,7 @@ extension Swift.Sequence {
     }
 
     @inlinable
+    @_disfavoredOverload
     public func partitioned<E: Swift.Error>(
         where predicate: (Element) throws(E) -> Bool
     ) throws(E) -> (satisfying: [Element], failing: [Element]) {
@@ -112,6 +117,7 @@ extension Swift.Sequence {
 extension Swift.Sequence {
 
     @inlinable
+    @_disfavoredOverload
     public func dictionary<Key: Hashable & Sendable, E: Swift.Error>(
         keyedBy key: (Element) throws(E) -> Key
     ) throws(E) -> Swift.Result<[Key: Element], [Key: Element].Duplicate> {
@@ -127,6 +133,7 @@ extension Swift.Sequence {
     }
 
     @inlinable
+    @_disfavoredOverload
     public func dictionary<Key: Hashable, E: Swift.Error>(
         keyedBy key: (Element) throws(E) -> Key,
         uniquing combine: (_ earlier: Element, _ later: Element) throws(E) -> Element

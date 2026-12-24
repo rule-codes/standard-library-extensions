@@ -2,12 +2,14 @@ extension Swift.MutableCollection {
 
     @inlinable
     @discardableResult
+    @_disfavoredOverload
     public mutating func rotate(to newStart: Index) -> Index {
         rotate(in: startIndex..<endIndex, to: newStart)
     }
 
     @inlinable
     @discardableResult
+    @_disfavoredOverload
     public mutating func rotate(in subrange: Range<Index>, to newStart: Index) -> Index {
         precondition(subrange.lowerBound >= startIndex && subrange.upperBound <= endIndex)
         precondition(newStart >= subrange.lowerBound && newStart <= subrange.upperBound)
@@ -31,6 +33,7 @@ extension Swift.MutableCollection {
     }
 
     @inlinable
+    @_disfavoredOverload
     public mutating func partition<E: Swift.Error>(
         in subrange: Range<Index>,
         where predicate: (Element) throws(E) -> Bool
@@ -50,12 +53,14 @@ extension Swift.MutableCollection {
 
     @inlinable
     @discardableResult
+    @_disfavoredOverload
     public mutating func separate<E: Swift.Error>(where predicate: (Element) throws(E) -> Bool) throws(E) -> Index {
         try separate(in: startIndex..<endIndex, where: predicate)
     }
 
     @inlinable
     @discardableResult
+    @_disfavoredOverload
     public mutating func separate<E: Swift.Error>(
         in subrange: Range<Index>,
         where predicate: (Element) throws(E) -> Bool

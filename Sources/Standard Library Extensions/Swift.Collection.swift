@@ -1,11 +1,13 @@
 extension Swift.Collection {
 
     @inlinable
+    @_disfavoredOverload
     public func element(at index: Index) -> Element? {
         indices.contains(index) ? self[index] : nil
     }
 
     @inlinable
+    @_disfavoredOverload
     public func elements(in range: Range<Index>) -> SubSequence? {
         guard range.lowerBound >= startIndex,
             range.upperBound <= endIndex,
@@ -15,11 +17,13 @@ extension Swift.Collection {
     }
 
     @inlinable
+    @_disfavoredOverload
     public func split(at index: Index) -> (SubSequence, SubSequence) {
         (self[startIndex..<index], self[index..<endIndex])
     }
 
     @inlinable
+    @_disfavoredOverload
     public func index<E: Swift.Error>(partitioning predicate: (Element) throws(E) -> Bool) throws(E) -> Index {
         var low = startIndex
         var length = distance(from: startIndex, to: endIndex)
@@ -57,6 +61,7 @@ extension Swift.Collection {
 extension Swift.Collection {
 
     @inlinable
+    @_disfavoredOverload
     public func trimming<E: Swift.Error>(where predicate: (Element) throws(E) -> Bool) throws(E) -> SubSequence {
         var start = startIndex
         var end = startIndex
@@ -84,6 +89,7 @@ extension Swift.Collection {
 extension Swift.Collection {
 
     @inlinable
+    @_disfavoredOverload
     public func index<E: Swift.Error>(afterPrefix predicate: (Element) throws(E) -> Bool) throws(E) -> Index {
         var end = startIndex
         while end != endIndex, try predicate(self[end]) {

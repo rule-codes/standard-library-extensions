@@ -3,6 +3,7 @@ public import _Concurrency
 extension Swift.Actor {
 
     @inlinable
+    @_disfavoredOverload
     public func run<R, Failure: Swift.Error>(
         _ body: @Sendable (isolated Self) throws(Failure) -> sending R
     ) throws(Failure) -> sending R {
@@ -10,6 +11,7 @@ extension Swift.Actor {
     }
 
     @inlinable
+    @_disfavoredOverload
     public func run<R, Failure: Swift.Error>(
         _ body: @Sendable (isolated Self) async throws(Failure) -> sending R
     ) async throws(Failure) -> sending R {
@@ -20,6 +22,7 @@ extension Swift.Actor {
 extension Swift.Actor {
 
     @inlinable
+    @_disfavoredOverload
     public func run<R: ~Copyable, Failure: Swift.Error>(
         _ body: @Sendable (isolated Self) throws(Failure) -> sending R
     ) throws(Failure) -> sending R {
@@ -27,6 +30,7 @@ extension Swift.Actor {
     }
 
     @inlinable
+    @_disfavoredOverload
     public func run<R: ~Copyable, Failure: Swift.Error>(
         _ body: @Sendable (isolated Self) async throws(Failure) -> sending R
     ) async throws(Failure) -> sending R {

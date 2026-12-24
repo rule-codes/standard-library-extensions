@@ -1,6 +1,7 @@
 extension Swift.Sequence where Element: BinaryFloatingPoint {
 
     @inlinable
+    @_disfavoredOverload
     public func mean() -> Element? {
         var sum: Element = 0
         var count: Element = 0

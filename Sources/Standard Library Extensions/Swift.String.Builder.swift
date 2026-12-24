@@ -75,11 +75,13 @@ extension Swift.String {
 extension Swift.String {
 
     @inlinable
+    @_disfavoredOverload
     public var lines: [String] {
         pieces { $0.isNewline }
     }
 
     @inlinable
+    @_disfavoredOverload
     public var words: [String] {
         pieces { $0.isWhitespace }
     }

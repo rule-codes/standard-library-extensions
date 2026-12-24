@@ -1,6 +1,7 @@
 extension Swift.MutableCollection where Index == Int {
 
     @inlinable
+    @_disfavoredOverload
     public mutating func move(offsets: some Swift.Sequence<Index>, to destination: Index) {
         precondition(destination >= startIndex && destination <= endIndex)
         let count = self.count

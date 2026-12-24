@@ -93,6 +93,7 @@ extension Swift.Dictionary {
 extension Swift.Dictionary {
 
     @inlinable
+    @_disfavoredOverload
     public func mapKeys<E: Swift.Error, NewKey: Hashable>(
         _ transform: (Key) throws(E) -> NewKey
     ) throws(E) -> [NewKey: Value] {
@@ -105,6 +106,7 @@ extension Swift.Dictionary {
     }
 
     @inlinable
+    @_disfavoredOverload
     public func compactMapKeys<E: Swift.Error, NewKey: Hashable>(
         _ transform: (Key) throws(E) -> NewKey?
     ) throws(E) -> [NewKey: Value] {
@@ -123,6 +125,7 @@ extension Swift.Dictionary {
 extension Swift.Dictionary where Value: Equatable {
 
     @inlinable
+    @_disfavoredOverload
     public func inverted() -> [Value: Key] where Value: Hashable {
         reduce(into: [:]) { result, pair in
             result[pair.value] = pair.key

@@ -1,6 +1,7 @@
 extension Swift.Array {
 
     @inlinable
+    @_disfavoredOverload
     public func removing(at index: Index) -> [Element] {
         var result = self
         result.remove(at: index)
@@ -8,6 +9,7 @@ extension Swift.Array {
     }
 
     @inlinable
+    @_disfavoredOverload
     public func inserting(_ element: Element, at index: Index) -> [Element] {
         var result = self
         result.insert(element, at: index)
@@ -15,6 +17,7 @@ extension Swift.Array {
     }
 
     @inlinable
+    @_disfavoredOverload
     public func elements(in range: Range<Index>) -> ArraySlice<Element>? {
         guard range.lowerBound >= 0,
             range.upperBound <= count,
@@ -24,6 +27,7 @@ extension Swift.Array {
     }
 
     @inlinable
+    @_disfavoredOverload
     public func elements(in range: ClosedRange<Index>) -> ArraySlice<Element>? {
         guard range.lowerBound >= 0,
             range.upperBound < count,

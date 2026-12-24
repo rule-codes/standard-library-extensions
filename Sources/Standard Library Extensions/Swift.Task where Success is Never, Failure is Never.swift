@@ -3,6 +3,7 @@
     public import _Concurrency
 
     extension Swift.Task where Success == Never, Failure == Never {
+        @_disfavoredOverload
         public static func never() async throws(_Concurrency::CancellationError) -> Never {
             // SAFETY: the cancellation handler runs synchronously and can race the continuation's store; the lock
             // makes the store and the check for cancellation one step, so the continuation resumes exactly once.

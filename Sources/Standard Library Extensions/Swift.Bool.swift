@@ -24,5 +24,6 @@ extension Swift.Bool {
 extension Swift.Bool {
 
     @inlinable
+    @_disfavoredOverload
     public var int: Int { self ? 1 : 0 }
 }

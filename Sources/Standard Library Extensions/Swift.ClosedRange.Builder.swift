@@ -85,6 +85,7 @@ extension Swift.ClosedRange {
 extension Swift.ClosedRange where Bound: Strideable {
 
     @inlinable
+    @_disfavoredOverload
     public func overlap(_ other: ClosedRange<Bound>) -> ClosedRange<Bound>? {
         let lower = Swift.max(lowerBound, other.lowerBound)
         let upper = Swift.min(upperBound, other.upperBound)

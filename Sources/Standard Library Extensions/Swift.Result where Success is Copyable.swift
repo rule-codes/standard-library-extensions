@@ -1,18 +1,21 @@
 extension Swift.Result where Success: Copyable {
 
     @inlinable
+    @_disfavoredOverload
     public var success: Success? {
         guard case .success(let value) = self else { return nil }
         return value
     }
 
     @inlinable
+    @_disfavoredOverload
     public var failure: Failure? {
         guard case .failure(let error) = self else { return nil }
         return error
     }
 
     @inlinable
+    @_disfavoredOverload
     public func zip<OtherSuccess>(
         _ other: Result<OtherSuccess, Failure>
     ) -> Result<(Success, OtherSuccess), Failure> {
@@ -29,6 +32,7 @@ extension Swift.Result where Success: Copyable {
     }
 
     @inlinable
+    @_disfavoredOverload
     public func zip<OtherSuccess, Combined>(
         _ other: Result<OtherSuccess, Failure>,
         with combine: (Success, OtherSuccess) -> Combined

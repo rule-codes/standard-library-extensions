@@ -9,6 +9,7 @@ extension Swift.Set {
 extension Swift.Set {
 
     @inlinable
+    @_disfavoredOverload
     public func partition(
         where predicate: (Element) -> Bool
     ) -> (satisfying: Set<Element>, failing: Set<Element>) {

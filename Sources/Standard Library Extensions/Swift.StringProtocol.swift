@@ -1,11 +1,13 @@
 extension Swift.StringProtocol {
 
     @inlinable
+    @_disfavoredOverload
     public static func removing(_ string: Self, prefix: some StringProtocol) -> SubSequence? {
         string.hasPrefix(prefix) ? string.dropFirst(prefix.count) : nil
     }
 
     @inlinable
+    @_disfavoredOverload
     public func removing(prefix: some StringProtocol) -> SubSequence? {
         Self.removing(self, prefix: prefix)
     }
