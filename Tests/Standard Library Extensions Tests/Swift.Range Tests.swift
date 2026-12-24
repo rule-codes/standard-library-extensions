@@ -64,42 +64,6 @@ extension `Range Tests`.Test.Unit {
         #expect(a.overlap(b) == b.overlap(a))
     }
 
-    @Test
-    func `clamped to larger range returns self`() {
-        let range = 5..<15
-        let bounds = 0..<20
-        let result = range.clamped(to: bounds)
-
-        #expect(result == range)
-    }
-
-    @Test
-    func `clamped to smaller range returns bounds`() {
-        let range = 0..<20
-        let bounds = 5..<15
-        let result = range.clamped(to: bounds)
-
-        #expect(result == bounds)
-    }
-
-    @Test
-    func `clamped with partial overlap clamps correctly`() {
-        let range = 0..<10
-        let bounds = 5..<20
-        let result = range.clamped(to: bounds)
-
-        #expect(result == 5..<10)
-    }
-
-    @Test
-    func `clamped to non-overlapping returns nil`() {
-        let range = 0..<5
-        let bounds = 10..<20
-        let result = range.clamped(to: bounds)
-
-        #expect(result == nil)
-    }
-
     @Test(arguments: [
         (0..<10, 5, (0..<5, 5..<10)),
         (0..<100, 50, (0..<50, 50..<100)),
@@ -149,5 +113,11 @@ extension `Range Tests`.Test.Unit {
 
         #expect(result.lower.lowerBound == range.lowerBound)
         #expect(result.upper.upperBound == range.upperBound)
+    }
+
+    @Test
+    func `clamped is the standard library's and gives a range`() {
+        let doubled = (0..<9).clamped(to: 0..<4).flatMap { [$0, $0] }
+        #expect(doubled.count == 8)
     }
 }

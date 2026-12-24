@@ -215,37 +215,99 @@ extension `Sequence Tests`.Test.Unit {
 
 extension `Sequence Tests`.Test.Unit {
     @Test
-    func `Elements with different keys are found by their keys`() throws {
-        let words = ["one", "three", "seventeen"]
-        let keyed = try words.keyed(by: \.count)
-        #expect(keyed == [3: "one", 5: "three", 9: "seventeen"])
+    func `An order that cannot throw gives the least few without try`() {
+        let numbers: [Int] = [3, 1, 2].min(count: 2, by: { $0 < $1 })
+        #expect(numbers == [1, 2])
     }
 
     @Test
-    func `The first key that comes again is the error`() {
-        #expect(throws: [Int: String].Duplicate(key: 3)) {
-            try ["one", "three", "two", "seven"].keyed(by: \.count)
-        }
+    func `The error of the order of the least few is passed on`() {
+        #expect(Refused.caught { () throws(Refused) in try [3, 1, 2].min(count: 2, by: Refused.always) } == Refused())
+    }
+
+    @Test
+    func `An order that cannot throw gives the greatest few without try`() {
+        let numbers: [Int] = [3, 1, 2].max(count: 2, by: { $0 < $1 })
+        #expect(numbers == [2, 3])
+    }
+
+    @Test
+    func `The error of the order of the greatest few is passed on`() {
+        #expect(Refused.caught { () throws(Refused) in try [3, 1, 2].max(count: 2, by: Refused.always) } == Refused())
+    }
+
+    @Test
+    func `An order that cannot throw gives the extremes without try`() {
+        let extremes = [3, 1, 2].extremes(by: { $0 < $1 })
+        #expect(extremes?.min == 1)
+        #expect(extremes?.max == 3)
+    }
+
+    @Test
+    func `The error of the order of the extremes is passed on`() {
+        #expect(Refused.caught { () throws(Refused) in try [3, 1, 2].extremes(by: Refused.always) } == Refused())
+    }
+
+    @Test
+    func `A test that cannot throw parts a sequence without try`() {
+        let parts = [1, 2, 3].partitioned(where: { $0 > 1 })
+        #expect(parts.satisfying == [2, 3])
+        #expect(parts.failing == [1])
+    }
+
+    @Test
+    func `The error of the parting test is passed on`() {
+        #expect(Refused.caught { () throws(Refused) in try [1, 2].partitioned(where: Refused.always) } == Refused())
+    }
+}
+
+extension `Sequence Tests`.Test.Unit {
+    @Test
+    func `Elements with different keys are found by their keys`() {
+        let words = ["one", "three", "seventeen"]
+        #expect(words.dictionary(keyedBy: \.count) == .success([3: "one", 5: "three", 9: "seventeen"]))
+    }
+
+    @Test
+    func `The first key that comes again is the failure`() {
+        let words = ["one", "three", "two", "seven"]
+        #expect(words.dictionary(keyedBy: \.count) == .failure([Int: String].Duplicate(key: 3)))
     }
 
     @Test
     func `A rule settles equal keys in order`() {
         let words = ["one", "three", "two", "six"]
-        #expect(words.keyed(by: \.count, uniquing: { $0 + $1 }) == [3: "onetwosix", 5: "three"])
-        #expect(words.keyed(by: \.count, uniquing: { first, _ in first }) == [3: "one", 5: "three"])
-        #expect(words.keyed(by: \.count, uniquing: { _, last in last }) == [3: "six", 5: "three"])
+        #expect(words.dictionary(keyedBy: \.count, uniquing: { $0 + $1 }) == [3: "onetwosix", 5: "three"])
+        #expect(words.dictionary(keyedBy: \.count, uniquing: { first, _ in first }) == [3: "one", 5: "three"])
+        #expect(words.dictionary(keyedBy: \.count, uniquing: { _, last in last }) == [3: "six", 5: "three"])
     }
 
     @Test
-    func `No elements give no entries`() throws {
-        #expect(try [String]().keyed(by: \.count).isEmpty)
-        #expect([String]().keyed(by: \.count, uniquing: { first, _ in first }).isEmpty)
+    func `No elements give no entries`() {
+        #expect([String]().dictionary(keyedBy: \.count) == .success([:]))
+        #expect([String]().dictionary(keyedBy: \.count, uniquing: { first, _ in first }).isEmpty)
     }
 
     @Test
     func `An optional element that is nothing still counts as present`() {
-        #expect(throws: [Bool: Int?].Duplicate(key: true)) {
-            try [Int?.none, .none].keyed(by: { $0 == nil })
+        let keyed = [Int?.none, .none].dictionary(keyedBy: { $0 == nil })
+        #expect(keyed == .failure([Bool: Int?].Duplicate(key: true)))
+    }
+
+    @Test
+    func `The error of the key is passed on and is no duplicate`() {
+        #expect(Refused.caught { () throws(Refused) in try [1, 1].dictionary(keyedBy: Refused.always) } == Refused())
+    }
+
+    @Test
+    func `The errors of the key and of the rule are passed on`() {
+        let key = Refused.caught { () throws(Refused) in
+            try [1, 1].dictionary(keyedBy: Refused.always, uniquing: { first, _ throws(Refused) in first })
         }
+        #expect(key == Refused())
+        let rule = Refused.caught { () throws(Refused) in
+            try [1, 1].dictionary(keyedBy: { number throws(Refused) in number }, uniquing: { _, _ throws(Refused) in throw Refused() })
+        }
+        #expect(rule == Refused())
     }
 }

@@ -20,13 +20,13 @@ extension Swift.Collection {
     }
 
     @inlinable
-    public func index(partitioning predicate: (Element) -> Bool) -> Index {
+    public func index<E: Swift.Error>(partitioning predicate: (Element) throws(E) -> Bool) throws(E) -> Index {
         var low = startIndex
         var length = distance(from: startIndex, to: endIndex)
         while length > 0 {
             let half = length / 2
             let middle = index(low, offsetBy: half)
-            if predicate(self[middle]) {
+            if try predicate(self[middle]) {
                 length = half
             } else {
                 low = index(after: middle)
@@ -57,14 +57,14 @@ extension Swift.Collection {
 extension Swift.Collection {
 
     @inlinable
-    public func trimming(where predicate: (Element) -> Bool) -> SubSequence {
+    public func trimming<E: Swift.Error>(where predicate: (Element) throws(E) -> Bool) throws(E) -> SubSequence {
         var start = startIndex
         var end = startIndex
         var foundStart = false
         var current = startIndex
 
         while current < endIndex {
-            if !predicate(self[current]) {
+            if try !predicate(self[current]) {
                 if !foundStart {
                     start = current
                     foundStart = true
@@ -84,16 +84,11 @@ extension Swift.Collection {
 extension Swift.Collection {
 
     @inlinable
-    public func index(afterPrefix predicate: (Element) -> Bool) -> Index {
+    public func index<E: Swift.Error>(afterPrefix predicate: (Element) throws(E) -> Bool) throws(E) -> Index {
         var end = startIndex
-        while end != endIndex, predicate(self[end]) {
+        while end != endIndex, try predicate(self[end]) {
             formIndex(after: &end)
         }
         return end
-    }
-
-    @inlinable
-    public func indexed() -> LazyMapSequence<Indices, (index: Index, element: Element)> {
-        indices.lazy.map { (index: $0, element: self[$0]) }
     }
 }

@@ -153,48 +153,32 @@ extension `Collection Tests`.Test.Unit {
 
 extension `Collection Tests`.Test.Unit {
     @Test
-    func `Each element comes with its own index`() {
+    func `zip pairs each element of a slice with its own index`() {
         let slice = ["a", "b", "c", "d"][1..<4]
-        let pairs = Array(slice.indexed())
-        #expect(pairs.map(\.index) == [1, 2, 3])
-        #expect(pairs.map(\.element) == ["b", "c", "d"])
-        #expect([Int]().indexed().isEmpty)
+        let pairs = Array(zip(slice.indices, slice))
+        #expect(pairs.map(\.0) == [1, 2, 3])
+        #expect(pairs.map(\.1) == ["b", "c", "d"])
     }
 
     @Test
-    func `The indices of text lead back to its characters`() {
-        let text = "héllo"
-        for (index, element) in text.indexed() {
-            #expect(text[index] == element)
-        }
-        #expect(String(text.indexed().map(\.element)) == text)
+    func `A test that cannot throw finds the partitioning index without try`() {
+        let index: Int = [1, 2, 3, 4].index(partitioning: { $0 > 2 })
+        #expect(index == 2)
     }
 
     @Test
-    func `A random access base stays random access and is read only where it is asked`() {
-        func last(_ pairs: some RandomAccessCollection<(index: Int, element: Int)>) -> (index: Int, element: Int)? {
-            pairs.last
-        }
-        var reads = 0
-        let base = Counting(count: 1_000_000) { reads += 1 }
-        let pair = last(base.indexed())
-        #expect(pair?.index == 999_999)
-        #expect(pair?.element == 1_999_998)
-        #expect(reads == 1)
+    func `The error of the partitioning test is passed on`() {
+        #expect(Refused.caught { () throws(Refused) in try [1, 2].index(partitioning: Refused.always) } == Refused())
     }
-}
 
-extension `Collection Tests`.Test.Unit {
-    struct Counting: RandomAccessCollection {
-        let count: Int
-        let read: () -> Void
+    @Test
+    func `A test that cannot throw finds the end of a prefix without try`() {
+        let index: Int = [0, 0, 1, 0].index(afterPrefix: { $0 == 0 })
+        #expect(index == 2)
+    }
 
-        var startIndex: Int { 0 }
-        var endIndex: Int { count }
-
-        subscript(position: Int) -> Int {
-            read()
-            return position * 2
-        }
+    @Test
+    func `The error of the prefix test is passed on`() {
+        #expect(Refused.caught { () throws(Refused) in try [1, 2].index(afterPrefix: Refused.always) } == Refused())
     }
 }

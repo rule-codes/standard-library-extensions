@@ -31,15 +31,15 @@ extension Swift.MutableCollection {
     }
 
     @inlinable
-    public mutating func partition(
+    public mutating func partition<E: Swift.Error>(
         in subrange: Range<Index>,
-        where predicate: (Element) -> Bool
-    ) -> Index {
+        where predicate: (Element) throws(E) -> Bool
+    ) throws(E) -> Index {
         precondition(subrange.lowerBound >= startIndex && subrange.upperBound <= endIndex)
         var boundary = subrange.lowerBound
         var current = subrange.lowerBound
         while current != subrange.upperBound {
-            if !predicate(self[current]) {
+            if try !predicate(self[current]) {
                 swapAt(boundary, current)
                 formIndex(after: &boundary)
             }
@@ -50,34 +50,33 @@ extension Swift.MutableCollection {
 
     @inlinable
     @discardableResult
-    public mutating func separate(where predicate: (Element) -> Bool) -> Index {
-        separate(in: startIndex..<endIndex, where: predicate)
+    public mutating func separate<E: Swift.Error>(where predicate: (Element) throws(E) -> Bool) throws(E) -> Index {
+        try separate(in: startIndex..<endIndex, where: predicate)
     }
 
     @inlinable
     @discardableResult
-    public mutating func separate(
+    public mutating func separate<E: Swift.Error>(
         in subrange: Range<Index>,
-        where predicate: (Element) -> Bool
-    ) -> Index {
+        where predicate: (Element) throws(E) -> Bool
+    ) throws(E) -> Index {
         precondition(subrange.lowerBound >= startIndex && subrange.upperBound <= endIndex)
         let count = distance(from: subrange.lowerBound, to: subrange.upperBound)
-        return separate(from: subrange.lowerBound, count: count, where: predicate)
+        return try separate(from: subrange.lowerBound, count: count, where: predicate)
     }
 
     @inlinable
-    mutating func separate(
+    mutating func separate<E: Swift.Error>(
         from start: Index,
         count: Int,
-        where predicate: (Element) -> Bool
-    ) -> Index {
-        guard count > 1 else {
-            return count == 0 || predicate(self[start]) ? start : index(after: start)
-        }
+        where predicate: (Element) throws(E) -> Bool
+    ) throws(E) -> Index {
+        guard count > 0 else { return start }
+        guard count > 1 else { return try predicate(self[start]) ? start : index(after: start) }
         let half = count / 2
         let middle = index(start, offsetBy: half)
-        let left = separate(from: start, count: half, where: predicate)
-        let right = separate(from: middle, count: count - half, where: predicate)
+        let left = try separate(from: start, count: half, where: predicate)
+        let right = try separate(from: middle, count: count - half, where: predicate)
         return rotate(in: left..<right, to: middle)
     }
 }

@@ -121,3 +121,56 @@ extension `MutableCollection Tests`.Test.Unit {
         #expect(array == [1, 3, 5, 2, 4, 6])
     }
 }
+
+private func failing(after limit: Int) -> (Int) throws(Refused) -> Bool {
+    var calls = 0
+    return { number throws(Refused) in
+        guard calls < limit else { throw Refused() }
+        calls += 1
+        return even(number)
+    }
+}
+
+extension `MutableCollection Tests`.Test.Unit {
+    @Test
+    func `A test that cannot throw separates and partitions without try`() {
+        var whole = [1, 2, 3, 4]
+        let first: Int = whole.separate(where: { $0 < 3 })
+        #expect(first == 2)
+        #expect(whole == [3, 4, 1, 2])
+        var part = [1, 2, 3, 4]
+        let second: Int = part.separate(in: 0..<3, where: { $0 < 3 })
+        #expect(second == 1)
+        #expect(part == [3, 1, 2, 4])
+        var parted = [1, 2, 3, 4]
+        let third: Int = parted.partition(in: 0..<3, where: { $0 < 3 })
+        #expect(third == 1)
+        #expect(parted[0] == 3)
+    }
+
+    @Test(arguments: 0..<13)
+    func `An error while separating a whole collection leaves every element`(limit: Int) {
+        let array = numbers(13)
+        var changed = array
+        #expect(Refused.caught { () throws(Refused) in try changed.separate(where: failing(after: limit)) } == Refused())
+        #expect(changed.sorted() == array.sorted())
+    }
+
+    @Test(arguments: 0..<11)
+    func `An error while separating a subrange leaves every element`(limit: Int) {
+        let array = numbers(13)
+        var changed = array
+        #expect(Refused.caught { () throws(Refused) in try changed.separate(in: 1..<12, where: failing(after: limit)) } == Refused())
+        #expect(changed.sorted() == array.sorted())
+        #expect(changed[0] == array[0] && changed[12] == array[12])
+    }
+
+    @Test(arguments: 0..<11)
+    func `An error while partitioning a subrange leaves every element`(limit: Int) {
+        let array = numbers(13)
+        var changed = array
+        #expect(Refused.caught { () throws(Refused) in try changed.partition(in: 1..<12, where: failing(after: limit)) } == Refused())
+        #expect(changed.sorted() == array.sorted())
+        #expect(changed[0] == array[0] && changed[12] == array[12])
+    }
+}

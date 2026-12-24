@@ -87,4 +87,15 @@ extension `Collection Trimming Tests`.Test.Unit {
         }
         #expect(forward == nil)
     }
+
+    @Test
+    func `a test that cannot throw trims without try`() {
+        let trimmed: ArraySlice<Int> = [0, 1, 0].trimming(where: { $0 == 0 })
+        #expect(trimmed == [1])
+    }
+
+    @Test
+    func `the error of the trimming test is passed on`() {
+        #expect(Refused.caught { () throws(Refused) in try [1, 2].trimming(where: Refused.always) } == Refused())
+    }
 }

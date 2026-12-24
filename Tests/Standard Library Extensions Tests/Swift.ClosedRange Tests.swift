@@ -50,38 +50,8 @@ extension `ClosedRange Tests`.Test.Unit {
     }
 
     @Test
-    func `clamped to larger range returns self`() {
-        let range = 5...15
-        let bounds = 0...20
-        let result = range.clamped(to: bounds)
-
-        #expect(result == range)
-    }
-
-    @Test
-    func `clamped to smaller range returns bounds`() {
-        let range = 0...20
-        let bounds = 5...15
-        let result = range.clamped(to: bounds)
-
-        #expect(result == bounds)
-    }
-
-    @Test
-    func `clamped with partial overlap clamps correctly`() {
-        let range = 0...10
-        let bounds = 5...20
-        let result = range.clamped(to: bounds)
-
-        #expect(result == 5...10)
-    }
-
-    @Test
-    func `clamped to non-overlapping returns nil`() {
-        let range = 0...4
-        let bounds = 10...20
-        let result = range.clamped(to: bounds)
-
-        #expect(result == nil)
+    func `clamped is the standard library's and gives a range`() {
+        let doubled = (0...9).clamped(to: 0...4).flatMap { [$0, $0] }
+        #expect(doubled.count == 10)
     }
 }

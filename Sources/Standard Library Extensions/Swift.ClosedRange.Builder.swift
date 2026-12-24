@@ -92,9 +92,4 @@ extension Swift.ClosedRange where Bound: Strideable {
         guard lower <= upper else { return nil }
         return lower...upper
     }
-
-    @inlinable
-    public func clamped(to bounds: ClosedRange<Bound>) -> ClosedRange<Bound>? {
-        overlap(bounds)
-    }
 }

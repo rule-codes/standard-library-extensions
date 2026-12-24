@@ -29,14 +29,14 @@ extension Swift.MutableCollection where Index == Int {
     }
 
     @inlinable
-    mutating func sort(
+    mutating func sort<E: Swift.Error>(
         stablyIn range: Range<Int>,
-        by areInIncreasingOrder: (Element, Element) -> Bool
-    ) {
+        by areInIncreasingOrder: (Element, Element) throws(E) -> Bool
+    ) throws(E) {
         guard range.count > 16 else {
             for next in range.dropFirst() {
                 var current = next
-                while current > range.lowerBound && areInIncreasingOrder(self[current], self[current - 1]) {
+                while current > range.lowerBound, try areInIncreasingOrder(self[current], self[current - 1]) {
                     swapAt(current, current - 1)
                     current -= 1
                 }
@@ -44,43 +44,43 @@ extension Swift.MutableCollection where Index == Int {
             return
         }
         let middle = range.lowerBound + range.count / 2
-        sort(stablyIn: range.lowerBound..<middle, by: areInIncreasingOrder)
-        sort(stablyIn: middle..<range.upperBound, by: areInIncreasingOrder)
-        merge(range, at: middle, by: areInIncreasingOrder)
+        try sort(stablyIn: range.lowerBound..<middle, by: areInIncreasingOrder)
+        try sort(stablyIn: middle..<range.upperBound, by: areInIncreasingOrder)
+        try merge(range, at: middle, by: areInIncreasingOrder)
     }
 
     @inlinable
-    mutating func merge(
+    mutating func merge<E: Swift.Error>(
         _ range: Range<Int>,
         at middle: Int,
-        by areInIncreasingOrder: (Element, Element) -> Bool
-    ) {
+        by areInIncreasingOrder: (Element, Element) throws(E) -> Bool
+    ) throws(E) {
         guard range.lowerBound < middle && middle < range.upperBound else { return }
-        guard areInIncreasingOrder(self[middle], self[middle - 1]) else { return }
+        guard try areInIncreasingOrder(self[middle], self[middle - 1]) else { return }
         guard range.count > 2 else { return swapAt(range.lowerBound, middle) }
         let left: Int
         let right: Int
         if middle - range.lowerBound > range.upperBound - middle {
             left = range.lowerBound + (middle - range.lowerBound) / 2
             let pivot = self[left]
-            right = boundary(of: middle..<range.upperBound) { !areInIncreasingOrder($0, pivot) }
+            right = try boundary(of: middle..<range.upperBound) { element throws(E) in try !areInIncreasingOrder(element, pivot) }
         } else {
             right = middle + (range.upperBound - middle) / 2
             let pivot = self[right]
-            left = boundary(of: range.lowerBound..<middle) { areInIncreasingOrder(pivot, $0) }
+            left = try boundary(of: range.lowerBound..<middle) { element throws(E) in try areInIncreasingOrder(pivot, element) }
         }
         let joint = rotate(in: left..<right, to: middle)
-        merge(range.lowerBound..<joint, at: left, by: areInIncreasingOrder)
-        merge(joint..<range.upperBound, at: right, by: areInIncreasingOrder)
+        try merge(range.lowerBound..<joint, at: left, by: areInIncreasingOrder)
+        try merge(joint..<range.upperBound, at: right, by: areInIncreasingOrder)
     }
 
     @inlinable
-    func boundary(of range: Range<Int>, where predicate: (Element) -> Bool) -> Int {
+    func boundary<E: Swift.Error>(of range: Range<Int>, where predicate: (Element) throws(E) -> Bool) throws(E) -> Int {
         var low = range.lowerBound
         var high = range.upperBound
         while low < high {
             let middle = low + (high - low) / 2
-            if predicate(self[middle]) {
+            if try predicate(self[middle]) {
                 high = middle
             } else {
                 low = middle + 1

@@ -174,7 +174,7 @@ extension `Standard Library Extensions`.Laws {
         } else {
             split = !(range.lowerBound < other.lowerBound && other.lowerBound < range.upperBound)
         }
-        return range.overlap(other) == intersection && range.clamped(to: other) == intersection && split
+        return range.overlap(other) == intersection && split
     }
 
     public static func range<Bound: Strideable>(
@@ -184,7 +184,7 @@ extension `Standard Library Extensions`.Laws {
         let lower = Swift.max(range.lowerBound, other.lowerBound)
         let upper = Swift.min(range.upperBound, other.upperBound)
         let intersection: ClosedRange<Bound>? = lower <= upper ? lower...upper : nil
-        return range.overlap(other) == intersection && range.clamped(to: other) == intersection
+        return range.overlap(other) == intersection
     }
 
     public static func mean<Element: BinaryInteger>(_ values: [Element]) -> Bool {

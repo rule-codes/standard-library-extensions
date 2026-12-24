@@ -85,11 +85,6 @@ extension Swift.Range where Bound: Strideable {
     }
 
     @inlinable
-    public func clamped(to bounds: Range<Bound>) -> Range<Bound>? {
-        overlap(bounds)
-    }
-
-    @inlinable
     public func split(at point: Bound) -> (lower: Range<Bound>, upper: Range<Bound>)? {
         guard contains(point), point != lowerBound else { return nil }
         return (lowerBound..<point, point..<upperBound)
