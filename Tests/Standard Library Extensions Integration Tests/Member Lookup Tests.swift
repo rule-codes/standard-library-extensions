@@ -24,6 +24,20 @@ struct `Member Lookup Tests` {
     }
 
     @Test
+    func `trim with a trailing closure is the caller's own`() {
+        var numbers = [0, 1, 0, 2, 0]
+        numbers.trim { $0 == 0 }
+        #expect(numbers == [1, 0, 2])
+    }
+
+    @Test
+    func `partitioned with a trailing closure is the caller's own`() {
+        let (odd, even) = [1, 2, 3].partitioned { $0.isMultiple(of: 2) }
+        #expect(odd == [1, 3])
+        #expect(even == [2])
+    }
+
+    @Test
     func `the package's own members are in sight`() {
         #expect((0..<9).overlap(4..<12) == 4..<9)
         #expect((0...9).overlap(4...12) == 4...9)
