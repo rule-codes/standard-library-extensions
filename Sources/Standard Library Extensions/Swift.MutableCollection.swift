@@ -61,24 +61,23 @@ extension Swift.MutableCollection {
         where predicate: (Element) -> Bool
     ) -> Index {
         precondition(subrange.lowerBound >= startIndex && subrange.upperBound <= endIndex)
-        var satisfying: [Element] = []
-        var write = subrange.lowerBound
-        var read = subrange.lowerBound
-        while read != subrange.upperBound {
-            let element = self[read]
-            if predicate(element) {
-                satisfying.append(element)
-            } else {
-                self[write] = element
-                formIndex(after: &write)
-            }
-            formIndex(after: &read)
+        let count = distance(from: subrange.lowerBound, to: subrange.upperBound)
+        return separate(from: subrange.lowerBound, count: count, where: predicate)
+    }
+
+    @inlinable
+    mutating func separate(
+        from start: Index,
+        count: Int,
+        where predicate: (Element) -> Bool
+    ) -> Index {
+        guard count > 1 else {
+            return count == 0 || predicate(self[start]) ? start : index(after: start)
         }
-        let boundary: Index = write
-        for element in satisfying {
-            self[write] = element
-            formIndex(after: &write)
-        }
-        return boundary
+        let half = count / 2
+        let middle = index(start, offsetBy: half)
+        let left = separate(from: start, count: half, where: predicate)
+        let right = separate(from: middle, count: count - half, where: predicate)
+        return rotate(in: left..<right, to: middle)
     }
 }

@@ -18,14 +18,7 @@ extension Swift.Sequence {
         count: Int,
         by areInIncreasingOrder: (Element, Element) -> Bool
     ) -> [Element] {
-        first(
-            count,
-            admits: areInIncreasingOrder,
-            precedes: { left, right in
-                areInIncreasingOrder(left.element, right.element)
-                    || (!areInIncreasingOrder(right.element, left.element) && left.offset < right.offset)
-            }
-        )
+        first(count, ofLeast: true, by: areInIncreasingOrder)
     }
 
     @inlinable
@@ -33,14 +26,7 @@ extension Swift.Sequence {
         count: Int,
         by areInIncreasingOrder: (Element, Element) -> Bool
     ) -> [Element] {
-        first(
-            count,
-            admits: { candidate, threshold in !areInIncreasingOrder(candidate, threshold) },
-            precedes: { left, right in
-                areInIncreasingOrder(right.element, left.element)
-                    || (!areInIncreasingOrder(left.element, right.element) && left.offset > right.offset)
-            }
-        ).reversed()
+        first(count, ofLeast: false, by: areInIncreasingOrder)
     }
 
     @inlinable
@@ -83,29 +69,43 @@ extension Swift.Sequence {
         return (satisfying: satisfying, failing: failing)
     }
 
-    @usableFromInline
+    @inlinable
     func first(
         _ count: Int,
-        admits: (_ candidate: Element, _ threshold: Element) -> Bool,
-        precedes: ((offset: Int, element: Element), (offset: Int, element: Element)) -> Bool
+        ofLeast least: Bool,
+        by areInIncreasingOrder: (Element, Element) -> Bool
     ) -> [Element] {
         precondition(count >= 0)
         guard count > 0 else { return [] }
-        var kept: [(offset: Int, element: Element)] = []
+        var kept: [Element] = []
         var threshold: Element?
         let capacity = count > Int.max / 2 ? Int.max : count * 2
         kept.reserveCapacity(Swift.min(capacity, underestimatedCount))
-        for (offset, element) in enumerated() {
-            if let threshold, !admits(element, threshold) { continue }
-            kept.append((offset: offset, element: element))
-            if kept.count == capacity {
-                kept.sort(by: precedes)
+        func trim() {
+            kept.sort(stablyIn: kept.startIndex..<kept.endIndex, by: areInIncreasingOrder)
+            guard kept.count > count else { return }
+            if least {
                 kept.removeLast(kept.count - count)
-                threshold = kept.last?.element
+            } else {
+                kept.removeFirst(kept.count - count)
             }
         }
-        kept.sort(by: precedes)
-        return kept.prefix(count).map { $0.element }
+        for element in self {
+            if let threshold {
+                let admitted =
+                    least
+                    ? areInIncreasingOrder(element, threshold)
+                    : !areInIncreasingOrder(element, threshold)
+                guard admitted else { continue }
+            }
+            kept.append(element)
+            if kept.count == capacity {
+                trim()
+                threshold = least ? kept.last : kept.first
+            }
+        }
+        trim()
+        return kept
     }
 }
 

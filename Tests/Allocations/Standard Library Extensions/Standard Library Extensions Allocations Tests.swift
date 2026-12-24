@@ -144,6 +144,16 @@
         }
 
         @Test
+        func `Swift.StringProtocol.uppercased(_:) and lowercased(_:)`() {
+            Self.record("Swift.StringProtocol.uppercased(_:)", expected: 1) {
+                Benchmark.consume("a sentence that does not fit in a small string".uppercased(.first))
+            }
+            Self.record("Swift.StringProtocol.lowercased(_:)", expected: 1) {
+                Benchmark.consume("A sentence that does not fit in a small string".lowercased(.first))
+            }
+        }
+
+        @Test
         func `Swift.CollectionOfOne.Builder`() {
             typealias Builder = CollectionOfOne<Int>.Builder
             Self.record("Swift.CollectionOfOne.Builder.buildExpression(_:)", expected: 0) { Benchmark.consume(Builder.buildExpression(1)) }
