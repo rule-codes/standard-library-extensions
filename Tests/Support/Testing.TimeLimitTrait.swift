@@ -30,7 +30,7 @@ extension Swift::String? {
     fileprivate static func environment(_ name: Swift::String) -> Self {
         #if os(Windows)
             var value = [CHAR](repeating: 0, count: 16)
-            let length = unsafe value.withUnsafeMutableBufferPointer { buffer in
+            let length = value.withUnsafeMutableBufferPointer { buffer in
                 unsafe GetEnvironmentVariableA(name, buffer.baseAddress, DWORD(buffer.count))
             }
             guard length < value.count else { return nil }
