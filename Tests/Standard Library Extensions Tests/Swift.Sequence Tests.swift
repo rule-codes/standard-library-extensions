@@ -212,6 +212,13 @@ extension `Sequence Tests`.Test.Unit {
         #expect(extremes?.max == 3)
     }
 
+    @Test(arguments: zip([1, 2, 3, 4, 5, 6], [0, 1, 3, 4, 6, 7]))
+    func `The extremes of a length take this many comparisons`(length: Int, comparisons: Int) {
+        var calls = 0
+        _ = (0..<length).extremes(by: { calls += 1; return $0 < $1 })
+        #expect(calls == comparisons)
+    }
+
     @Test
     func `The error of the order of the extremes is passed on`() {
         #expect(Refused.caught { () throws(Refused) in try [3, 1, 2].extremes(by: Refused.always) } == Refused())

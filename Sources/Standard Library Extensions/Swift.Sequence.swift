@@ -23,6 +23,13 @@ extension Swift.Sequence {
         guard let head = iterator.next() else { return nil }
         var least = head
         var greatest = head
+        if let second = iterator.next() {
+            if try areInIncreasingOrder(second, head) {
+                least = second
+            } else {
+                greatest = second
+            }
+        }
         while let one = iterator.next() {
             var lower = one
             var upper = one
