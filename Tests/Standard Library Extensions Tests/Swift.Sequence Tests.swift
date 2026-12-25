@@ -179,29 +179,20 @@ private func ordered(_ array: [Item]) -> [Item] {
 
 extension `Sequence Tests`.Test.Unit {
     @Test(arguments: [0, 1, 2, 7, 64, 200])
-    func `Least and greatest match a stable sort`(length: Int) {
+    func `Extremes match a stable sort`(length: Int) {
         let array = items(length, keys: 5, seed: UInt64(length))
         let sorted = ordered(array)
-        for count in [0, 1, 2, 3, length / 2, length, length + 3] {
-            #expect(array.min(count: count, by: ascends) == Array(sorted.prefix(count)))
-            #expect(array.max(count: count, by: ascends) == Array(sorted.suffix(count)))
-        }
         let extremes = array.extremes(by: ascends)
         #expect(extremes?.min == sorted.first)
         #expect(extremes?.max == sorted.last)
     }
 
-    @Test
-    func `The least few cost about one comparison for each element`() {
-        var generator = Seeded(state: 7)
-        let numbers = (0..<10_000).map { _ in Int.random(in: 0..<1_000_000, using: &generator) }
-        var comparisons = 0
-        let least = numbers.min(count: 10) {
-            comparisons += 1
-            return $0 < $1
-        }
-        #expect(least == Array(numbers.sorted().prefix(10)))
-        #expect(comparisons < 12_000)
+    @Test(arguments: [0, 1, 2, 7, 64, 200])
+    func `A stable sort keeps the order of equal keys`(length: Int) {
+        var array = items(length, keys: 5, seed: UInt64(length))
+        let sorted = ordered(array)
+        array.sort(stablyIn: array.startIndex..<array.endIndex, by: ascends)
+        #expect(array == sorted)
     }
 
     @Test
@@ -214,28 +205,6 @@ extension `Sequence Tests`.Test.Unit {
 }
 
 extension `Sequence Tests`.Test.Unit {
-    @Test
-    func `An order that cannot throw gives the least few without try`() {
-        let numbers: [Int] = [3, 1, 2].min(count: 2, by: { $0 < $1 })
-        #expect(numbers == [1, 2])
-    }
-
-    @Test
-    func `The error of the order of the least few is passed on`() {
-        #expect(Refused.caught { () throws(Refused) in try [3, 1, 2].min(count: 2, by: Refused.always) } == Refused())
-    }
-
-    @Test
-    func `An order that cannot throw gives the greatest few without try`() {
-        let numbers: [Int] = [3, 1, 2].max(count: 2, by: { $0 < $1 })
-        #expect(numbers == [2, 3])
-    }
-
-    @Test
-    func `The error of the order of the greatest few is passed on`() {
-        #expect(Refused.caught { () throws(Refused) in try [3, 1, 2].max(count: 2, by: Refused.always) } == Refused())
-    }
-
     @Test
     func `An order that cannot throw gives the extremes without try`() {
         let extremes = [3, 1, 2].extremes(by: { $0 < $1 })

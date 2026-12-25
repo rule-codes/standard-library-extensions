@@ -16,24 +16,6 @@ extension Swift.Sequence {
 
     @inlinable
     @_disfavoredOverload
-    public func min<E: Swift.Error>(
-        count: Int,
-        by areInIncreasingOrder: (Element, Element) throws(E) -> Bool
-    ) throws(E) -> [Element] {
-        try first(count, ofLeast: true, by: areInIncreasingOrder)
-    }
-
-    @inlinable
-    @_disfavoredOverload
-    public func max<E: Swift.Error>(
-        count: Int,
-        by areInIncreasingOrder: (Element, Element) throws(E) -> Bool
-    ) throws(E) -> [Element] {
-        try first(count, ofLeast: false, by: areInIncreasingOrder)
-    }
-
-    @inlinable
-    @_disfavoredOverload
     public func extremes<E: Swift.Error>(
         by areInIncreasingOrder: (Element, Element) throws(E) -> Bool
     ) throws(E) -> (min: Element, max: Element)? {
@@ -72,45 +54,6 @@ extension Swift.Sequence {
             }
         }
         return (satisfying: satisfying, failing: failing)
-    }
-
-    @inlinable
-    func first<E: Swift.Error>(
-        _ count: Int,
-        ofLeast least: Bool,
-        by areInIncreasingOrder: (Element, Element) throws(E) -> Bool
-    ) throws(E) -> [Element] {
-        precondition(count >= 0)
-        guard count > 0 else { return [] }
-        var kept: [Element] = []
-        var threshold: Element?
-        let capacity = count > Int.max / 2 ? Int.max : count * 2
-        kept.reserveCapacity(Swift.min(capacity, underestimatedCount))
-        func trim() throws(E) {
-            try kept.sort(stablyIn: kept.startIndex..<kept.endIndex, by: areInIncreasingOrder)
-            guard kept.count > count else { return }
-            if least {
-                kept.removeLast(kept.count - count)
-            } else {
-                kept.removeFirst(kept.count - count)
-            }
-        }
-        for element in self {
-            if let threshold {
-                let admitted =
-                    try least
-                    ? areInIncreasingOrder(element, threshold)
-                    : !areInIncreasingOrder(element, threshold)
-                guard admitted else { continue }
-            }
-            kept.append(element)
-            if kept.count == capacity {
-                try trim()
-                threshold = least ? kept.last : kept.first
-            }
-        }
-        try trim()
-        return kept
     }
 }
 

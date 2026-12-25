@@ -30,7 +30,8 @@ extension Swift.MutableCollection where Index == Int {
     }
 
     @inlinable
-    mutating func sort<E: Swift.Error>(
+    @_disfavoredOverload
+    public mutating func sort<E: Swift.Error>(
         stablyIn range: Range<Int>,
         by areInIncreasingOrder: (Element, Element) throws(E) -> Bool
     ) throws(E) {
