@@ -8,3 +8,5 @@ extension Swift.Dictionary where Key: Swift.Sendable {
         }
     }
 }
+
+extension Swift.Dictionary.Duplicate: Swift.Hashable {}
