@@ -2,7 +2,7 @@ public import Standard_Library_Extensions
 
 extension `Standard Library Extensions` {
 
-    @frozen public enum Laws {}
+    public enum Laws {}
 }
 
 extension `Standard Library Extensions`.Laws {

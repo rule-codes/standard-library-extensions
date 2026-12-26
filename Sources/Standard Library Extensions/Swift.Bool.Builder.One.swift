@@ -1,7 +1,7 @@
 extension Swift.Bool.Builder {
 
     @resultBuilder
-    @frozen public enum One {
+    public enum One {
 
         @inlinable
         public static func buildExpression(_ expression: Bool) -> Int {

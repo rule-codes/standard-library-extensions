@@ -1,7 +1,7 @@
 extension Swift.Substring {
 
     @resultBuilder
-    @frozen public enum Builder {
+    public enum Builder {
 
         @inlinable
         public static func buildExpression<S: StringProtocol>(_ expression: S) -> String {

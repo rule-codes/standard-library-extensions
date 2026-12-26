@@ -1,4 +1,4 @@
 extension Swift.Bool {
 
-    @frozen public enum Builder {}
+    public enum Builder {}
 }

@@ -1,1 +1,1 @@
-@frozen public enum `Standard Library Extensions` {}
+public enum `Standard Library Extensions` {}

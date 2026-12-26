@@ -1,7 +1,7 @@
 extension Swift.ContiguousArray {
 
     @resultBuilder
-    @frozen public enum Builder {
+    public enum Builder {
 
         @inlinable
         public static func buildExpression(_ expression: Element) -> [Element] {

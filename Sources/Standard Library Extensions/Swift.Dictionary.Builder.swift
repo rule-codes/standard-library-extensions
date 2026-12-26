@@ -1,7 +1,7 @@
 extension Swift.Dictionary {
 
     @resultBuilder
-    @frozen public enum Builder {
+    public enum Builder {
 
         @inlinable
         public static func buildExpression(_ expression: (Key, Value)) -> [Key: Value] {

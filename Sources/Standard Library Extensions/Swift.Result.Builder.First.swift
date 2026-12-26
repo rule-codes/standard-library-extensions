@@ -1,7 +1,7 @@
 extension Swift.Result.Builder {
 
     @resultBuilder
-    @frozen public enum First {
+    public enum First {
 
         @inlinable
         public static func buildExpression(_ expression: Success) -> Result<Success, Failure> {

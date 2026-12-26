@@ -1,7 +1,7 @@
 extension Swift.ClosedRange {
 
     @resultBuilder
-    @frozen public enum Builder {
+    public enum Builder {
 
         @inlinable
         public static func buildExpression(_ expression: ClosedRange<Bound>) -> [ClosedRange<Bound>] {
