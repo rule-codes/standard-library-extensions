@@ -153,4 +153,22 @@ extension `Comparable Tests`.Test.Unit {
         #expect((-15).clamped(to: -10...(-5)) == -10)
         #expect(0.clamped(to: -10...(-5)) == -5)
     }
+
+    @Test
+    func `A value precedes a later end and not itself`() throws {
+        #expect(try 1.precedes(4, else: Reversed.init))
+        #expect(try !4.precedes(4, else: Reversed.init))
+    }
+
+    @Test
+    func `An end before the start is refused with both`() {
+        #expect(throws: Reversed(start: 4, end: 1)) {
+            try 4.precedes(1, else: Reversed.init)
+        }
+    }
+}
+
+private struct Reversed: Swift.Error, Equatable {
+    let start: Int
+    let end: Int
 }
