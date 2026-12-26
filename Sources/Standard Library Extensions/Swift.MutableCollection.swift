@@ -13,6 +13,8 @@ extension Swift.MutableCollection {
     public mutating func rotate(in subrange: Range<Index>, to newStart: Index) -> Index {
         precondition(subrange.lowerBound >= startIndex && subrange.upperBound <= endIndex)
         precondition(newStart >= subrange.lowerBound && newStart <= subrange.upperBound)
+        if newStart == subrange.upperBound { return subrange.lowerBound }
+        if newStart == subrange.lowerBound { return subrange.upperBound }
         var write = subrange.lowerBound
         var middle = newStart
         var result: Index?

@@ -51,6 +51,20 @@
         }
 
         @Test
+        func `Swift.MutableCollection.rotate(in:to:) that moves nothing`() {
+            Self.record(
+                "Swift.MutableCollection.rotate(in:to:) of shared storage that moves nothing",
+                expected: 0,
+                past: { Benchmark.consume(Self.numbers) },
+                counting: {
+                    var copy = Self.numbers
+                    copy.rotate(in: copy.startIndex..<copy.endIndex, to: copy.endIndex)
+                    Benchmark.consume(copy)
+                }
+            )
+        }
+
+        @Test
         func `Swift.Task.never()`() {
             Self.record(
                 "Swift.Task.never()",
