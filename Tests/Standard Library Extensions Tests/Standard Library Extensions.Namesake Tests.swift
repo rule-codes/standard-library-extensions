@@ -1,8 +1,6 @@
 import Standard_Library_Extensions
 import Testing
 
-// A user's own shorthand with another result type than ours. Each must win over ours
-// without an ambiguity; the file does not compile otherwise.
 extension Sequence where Element: BinaryInteger {
     fileprivate func mean() -> Double { 0.5 }
 }

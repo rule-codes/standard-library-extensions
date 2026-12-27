@@ -20,10 +20,13 @@ extension Swift.AsyncThrowingStream.Pull {
             await withCheckedContinuation { waiting.append($0) }
             return try await next()
         }
-        defer {
-            iterator = current
-            if !waiting.isEmpty { waiting.removeFirst().resume() }
-        }
+        defer { release(current) }
         return try await current.next(isolation: self)
+    }
+
+    @inlinable
+    func release(_ current: Base.AsyncIterator) {
+        iterator = current
+        if !waiting.isEmpty { waiting.removeFirst().resume() }
     }
 }
