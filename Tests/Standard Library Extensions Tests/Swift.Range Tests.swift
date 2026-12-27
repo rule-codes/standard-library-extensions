@@ -12,6 +12,13 @@ extension `Range Tests` {
 
 extension `Range Tests`.Test.Unit {
     @Test
+    func `a range up to a bound that is not above its start is empty at the start`() {
+        #expect(Range(from: 2, upTo: 5) == 2..<5)
+        #expect(Range(from: 2, upTo: 2) == 2..<2)
+        #expect(Range(from: 2, upTo: 1) == 2..<2)
+    }
+
+    @Test
     func `overlap with intersecting ranges returns intersection`() {
         let a = 0..<10
         let b = 5..<15
