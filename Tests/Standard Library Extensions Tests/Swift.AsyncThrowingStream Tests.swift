@@ -41,6 +41,8 @@ extension `AsyncThrowingStream Tests`.Test.Unit {
     }
 }
 
+@concurrent private func leaveTheCaller() async {}
+
 private struct Counting: AsyncSequence {
     struct AsyncIterator: AsyncIteratorProtocol {
         let count: Int
@@ -48,7 +50,7 @@ private struct Counting: AsyncSequence {
 
         mutating func next() async -> Int? {
             let current = position
-            await Task.yield()
+            await leaveTheCaller()
             position = current + 1
             return current < count ? current : nil
         }
