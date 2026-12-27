@@ -18,4 +18,13 @@ struct `Swift.Collection where Element is Equatable Tests` {
     func `an empty pattern stands at the start`() {
         #expect([1, 2].range(of: [Int]()) == 0..<0)
     }
+
+    @Test
+    func `A pattern that is not there is found nowhere, and an empty one at the start`() {
+        #expect([1, 2].range(of: [3]) == nil)
+        #expect([Int]().range(of: [1]) == nil)
+        #expect([1, 2].range(of: []) == 0..<0)
+        #expect([Int]().range(of: []) == 0..<0)
+        #expect([1, 1, 2].range(of: [1, 2]) == 1..<3)
+    }
 }

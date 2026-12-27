@@ -16,15 +16,14 @@ extension Swift.AsyncThrowingStream where Failure == any Swift.Error {
 extension Swift.AsyncThrowingStream.Pull {
     @inlinable
     func next() async throws(Base.Failure) -> Element? {
-        while true {
-            if var current = iterator.take() {
-                defer {
-                    iterator = current
-                    if !waiting.isEmpty { waiting.removeFirst().resume() }
-                }
-                return try await current.next(isolation: self)
-            }
+        guard var current = iterator.take() else {
             await withCheckedContinuation { waiting.append($0) }
+            return try await next()
         }
+        defer {
+            iterator = current
+            if !waiting.isEmpty { waiting.removeFirst().resume() }
+        }
+        return try await current.next(isolation: self)
     }
 }

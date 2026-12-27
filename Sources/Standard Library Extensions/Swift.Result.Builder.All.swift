@@ -77,9 +77,7 @@ extension Swift.Result.Builder {
             var count = 0
             for component in components {
                 guard case .success(let values) = component else { break }
-                let (sum, isTooLarge) = count.addingReportingOverflow(values.count)
-                guard !isTooLarge else { break }
-                count = sum
+                count &+= values.count
             }
             var collected: [Success] = []
             collected.reserveCapacity(count)

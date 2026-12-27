@@ -20,7 +20,7 @@ extension Swift.Substring {
 
         @inlinable
         public static func buildPartialBlock(first: Void) -> String {
-            String.Builder.buildPartialBlock(first: first)
+            ""
         }
 
         @inlinable
@@ -30,7 +30,7 @@ extension Swift.Substring {
 
         @inlinable
         public static func buildBlock() -> String {
-            String.Builder.buildBlock()
+            ""
         }
 
         @inlinable
