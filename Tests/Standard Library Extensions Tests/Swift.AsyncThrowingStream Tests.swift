@@ -41,15 +41,29 @@ extension `AsyncThrowingStream Tests`.Test.Unit {
     }
 }
 
+private struct Counting: AsyncSequence {
+    struct AsyncIterator: AsyncIteratorProtocol {
+        let count: Int
+        var position = 0
+
+        mutating func next() async -> Int? {
+            let current = position
+            await Task.yield()
+            position = current + 1
+            return current < count ? current : nil
+        }
+    }
+
+    let count: Int
+
+    func makeAsyncIterator() -> AsyncIterator { AsyncIterator(count: count) }
+}
+
 extension `AsyncThrowingStream Tests`.Test.Unit {
     @Test(.timeLimit(.minutes(1)))
-    func `Two readers of one stream get each element once`() async throws {
+    func `Several readers of one stream get each element once`() async throws {
         let count = 2000
-        let base = AsyncStream<Int> { continuation in
-            for element in 0..<count { continuation.yield(element) }
-            continuation.finish()
-        }
-        let stream = AsyncThrowingStream(base)
+        let stream = AsyncThrowingStream(Counting(count: count))
         let read = try await withThrowingTaskGroup(of: [Int].self) { group in
             for _ in 0..<4 {
                 group.addTask {
