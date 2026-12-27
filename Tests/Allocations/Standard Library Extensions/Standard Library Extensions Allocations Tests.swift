@@ -208,6 +208,14 @@
                 counting: { Benchmark.consume(AsyncThrowingStream(Self.stream)) }
             )
         }
+
+        @Test
+        func `Swift.InlineArray.init(_:), full and short`() {
+            Self.record("Swift.InlineArray.init(_:)", expected: 0) {
+                Benchmark.consume([3 of Int](Self.array))
+            }
+            #expect(Self.calls("Swift.InlineArray.init(_:), short", { Benchmark.consume([4 of Int](Self.array)) }) == 0)
+        }
     }
 
     actor Counter {
