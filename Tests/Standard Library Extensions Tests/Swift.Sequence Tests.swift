@@ -191,8 +191,26 @@ extension `Sequence Tests`.Test.Unit {
     func `A stable sort keeps the order of equal keys`(length: Int) {
         var array = items(length, keys: 5, seed: UInt64(length))
         let sorted = ordered(array)
-        array.sort(stablyIn: array.startIndex..<array.endIndex, by: ascends)
+        array.sort(stably: ascends)
         #expect(array == sorted)
+    }
+
+    @Test(arguments: 15..<72)
+    func `Two sorted runs in the wrong order are merged in place`(length: Int) {
+        for first in 0...length {
+            var array = (0..<length).map { Item(key: ($0 + first) % length / 2, position: $0) }
+            let sorted = ordered(array)
+            array.sort(stably: ascends)
+            #expect(array == sorted)
+        }
+    }
+
+    @Test
+    func `A slice is sorted at its own positions`() {
+        var slice = Array(0..<40).reversed().map(\.self)[3..<33]
+        slice.sort(stably: { $0 < $1 })
+        #expect(slice.startIndex == 3)
+        #expect(Array(slice) == Array(7..<37))
     }
 
     @Test
@@ -215,7 +233,10 @@ extension `Sequence Tests`.Test.Unit {
     @Test(arguments: zip([1, 2, 3, 4, 5, 6], [0, 1, 3, 4, 6, 7]))
     func `The extremes of a length take this many comparisons`(length: Int, comparisons: Int) {
         var calls = 0
-        _ = (0..<length).extremes(by: { calls += 1; return $0 < $1 })
+        _ = (0..<length).extremes(by: {
+            calls += 1
+            return $0 < $1
+        })
         #expect(calls == comparisons)
     }
 
@@ -285,5 +306,42 @@ extension `Sequence Tests`.Test.Unit {
             try [1, 1].dictionary(keyedBy: { number throws(Refused) in number }, uniquing: { _, _ throws(Refused) in throw Refused() })
         }
         #expect(rule == Refused())
+    }
+}
+
+extension `Sequence Tests`.Test.Unit {
+    @Test
+    func `A sum or product that does not fit is nothing`() {
+        #expect([Int8.max].sum() == .max)
+        #expect([Int8.max, 1].sum() == nil)
+        #expect([Int8.min, -1].sum() == nil)
+        #expect([UInt8](repeating: 1, count: 255).sum() == 255)
+        #expect([UInt8](repeating: 1, count: 256).sum() == nil)
+        #expect([Int8(64), -2].product() == .min)
+        #expect([Int8(64), 2].product() == nil)
+    }
+
+    @Test
+    func `A mean is right where the sum does not fit`() {
+        #expect([Int.max, .max].mean() == .max)
+        #expect([Int.min, .min, .min].mean() == .min)
+        #expect([Int.max, .max, .min].mean() == Int.max / 3)
+        #expect([UInt8](repeating: 200, count: 300).mean() == 200)
+        #expect([Int8](repeating: -128, count: 128).mean() == -128)
+        #expect([Int8](repeating: -128, count: 300).mean() == -128)
+        #expect([UInt128.max, .max, 2].mean() == UInt128.max / 3 * 2)
+    }
+
+    @Test(arguments: 1...400)
+    func `A mean of bytes is the wide sum over the count, towards zero`(length: Int) {
+        var generator = Seeded(state: UInt64(length))
+        let signed = (0..<length).map { _ in Int8.random(in: .min ... .max, using: &generator) }
+        let low = signed.map { $0 / 4 - 96 }
+        let high = signed.map { $0 / 4 + 95 }
+        for bytes in [signed, low, high] {
+            #expect(bytes.mean().map(Int.init) == bytes.reduce(0) { $0 + Int($1) } / length)
+        }
+        let unsigned = signed.map { UInt8(bitPattern: $0) }
+        #expect(unsigned.mean().map(Int.init) == unsigned.reduce(0) { $0 + Int($1) } / length)
     }
 }

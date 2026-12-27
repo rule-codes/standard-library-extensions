@@ -1,30 +1,33 @@
-extension Swift.MutableCollection where Index == Int {
+extension Swift.MutableCollection where Index == Int, Indices == Range<Int> {
 
     @inlinable
     @_disfavoredOverload
-    public mutating func move(offsets: some Swift.Sequence<Index>, to destination: Index) {
-        precondition(destination >= startIndex && destination <= endIndex)
+    public mutating func move(offsets: some Swift.Sequence<Index>, to destination: Index) -> Range<Index>? {
+        guard destination >= startIndex, destination <= endIndex else { return nil }
         let count = self.count
-        withUnsafeTemporaryAllocation(of: Bool.self, capacity: count) { marked in
+        return withUnsafeTemporaryAllocation(of: Bool.self, capacity: count) { marked in
             unsafe marked.initialize(repeating: false)
             for offset in offsets {
-                precondition(indices.contains(offset))
+                guard offset >= startIndex, offset < endIndex else { return nil }
                 unsafe marked[offset - startIndex] = true
             }
-            withUnsafeTemporaryAllocation(of: Element.self, capacity: count) { moved in
-                var written = 0
+            return withUnsafeTemporaryAllocation(of: Element.self, capacity: count) { moved in
+                var written = startIndex
                 func take(_ range: Range<Index>, marked keep: Bool) {
                     for index in range where unsafe marked[index - startIndex] == keep {
-                        unsafe moved.initializeElement(at: written, to: self[index])
+                        unsafe moved.initializeElement(at: written - startIndex, to: self[index])
                         written += 1
                     }
                 }
                 take(startIndex..<destination, marked: false)
-                take(startIndex..<endIndex, marked: true)
+                let lower = written
+                take(indices, marked: true)
+                let upper = written
                 take(destination..<endIndex, marked: false)
-                for offset in 0..<written {
-                    self[startIndex + offset] = unsafe moved.moveElement(from: offset)
+                for index in indices {
+                    self[index] = unsafe moved.moveElement(from: index - startIndex)
                 }
+                return lower..<upper
             }
         }
     }
@@ -32,6 +35,13 @@ extension Swift.MutableCollection where Index == Int {
     @inlinable
     @_disfavoredOverload
     public mutating func sort<E: Swift.Error>(
+        stably areInIncreasingOrder: (Element, Element) throws(E) -> Bool
+    ) throws(E) {
+        try sort(stablyIn: indices, by: areInIncreasingOrder)
+    }
+
+    @inlinable
+    mutating func sort<E: Swift.Error>(
         stablyIn range: Range<Int>,
         by areInIncreasingOrder: (Element, Element) throws(E) -> Bool
     ) throws(E) {
@@ -71,7 +81,7 @@ extension Swift.MutableCollection where Index == Int {
             let pivot = self[right]
             left = try boundary(of: range.lowerBound..<middle) { element throws(E) in try areInIncreasingOrder(pivot, element) }
         }
-        let joint = rotate(in: left..<right, to: middle)
+        let joint = rotate(from: left, through: middle, until: right)
         try merge(range.lowerBound..<joint, at: left, by: areInIncreasingOrder)
         try merge(joint..<range.upperBound, at: right, by: areInIncreasingOrder)
     }

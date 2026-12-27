@@ -4,58 +4,58 @@ extension Swift.Bool.Builder {
     public enum One {
 
         @inlinable
-        public static func buildExpression(_ expression: Bool) -> Int {
-            expression ? 1 : 0
+        public static func buildExpression(_ expression: Bool) -> Count {
+            expression ? .one : .none
         }
 
         @inlinable
-        public static func buildPartialBlock(first: Int) -> Int {
+        public static func buildPartialBlock(first: Count) -> Count {
             first
         }
 
         @inlinable
-        public static func buildPartialBlock(first: Void) -> Int {
-            0
+        public static func buildPartialBlock(first: Void) -> Count {
+            .none
         }
 
         @inlinable
-        public static func buildPartialBlock(accumulated: Int, next: Int) -> Int {
-            accumulated + next
+        public static func buildPartialBlock(accumulated: Count, next: Count) -> Count {
+            accumulated.adding(next)
         }
 
         @inlinable
-        public static func buildBlock() -> Int {
-            0
+        public static func buildBlock() -> Count {
+            .none
         }
 
         @inlinable
-        public static func buildOptional(_ component: Int?) -> Int {
-            component ?? 0
+        public static func buildOptional(_ component: Count?) -> Count {
+            component ?? .none
         }
 
         @inlinable
-        public static func buildEither(first: Int) -> Int {
+        public static func buildEither(first: Count) -> Count {
             first
         }
 
         @inlinable
-        public static func buildEither(second: Int) -> Int {
+        public static func buildEither(second: Count) -> Count {
             second
         }
 
         @inlinable
-        public static func buildArray(_ components: [Int]) -> Int {
-            components.reduce(0, +)
+        public static func buildArray(_ components: [Count]) -> Count {
+            components.reduce(.none) { $0.adding($1) }
         }
 
         @inlinable
-        public static func buildLimitedAvailability(_ component: Int) -> Int {
+        public static func buildLimitedAvailability(_ component: Count) -> Count {
             component
         }
 
         @inlinable
-        public static func buildFinalResult(_ component: Int) -> Bool {
-            component == 1
+        public static func buildFinalResult(_ component: Count) -> Bool {
+            component == .one
         }
     }
 }

@@ -5,9 +5,9 @@ extension Swift.Sequence {
     public func moving<Result: RangeReplaceableCollection & MutableCollection>(
         offsets: some Swift.Sequence<Result.Index>,
         to destination: Result.Index
-    ) -> Result where Result.Element == Element, Result.Index == Int {
+    ) -> Result? where Result.Element == Element, Result.Index == Int, Result.Indices == Range<Int> {
         var result = Result(self)
-        result.move(offsets: offsets, to: destination)
+        guard result.move(offsets: offsets, to: destination) != nil else { return nil }
         return result
     }
 }

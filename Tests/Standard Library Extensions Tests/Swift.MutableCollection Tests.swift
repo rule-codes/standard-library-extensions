@@ -39,8 +39,29 @@ extension `MutableCollection Tests`.Test.Unit {
     @Test
     func `The mutating form works in place`() {
         var array = [1, 2, 3]
-        array.move(offsets: [2], to: 0)
+        #expect(array.move(offsets: [2], to: 0) == 0..<1)
         #expect(array == [3, 1, 2])
+    }
+
+    @Test
+    func `A move gives where the moved elements stand`() {
+        var array = [1, 2, 3, 4, 5]
+        #expect(array.move(offsets: [0, 4], to: 3) == 2..<4)
+        #expect(array == [2, 3, 1, 5, 4])
+        #expect(array.move(offsets: [], to: 5) == 5..<5)
+        var slice = array[1..<4]
+        #expect(slice.move(offsets: [1], to: 4) == 3..<4)
+        #expect(slice == [1, 5, 3])
+    }
+
+    @Test(arguments: [([0], -1), ([0], 4), ([3], 0), ([-1], 0), ([0, 3], 1), ([.max], 0), ([0], .min)])
+    func `A move outside the elements does nothing and says so`(offsets: [Int], destination: Int) {
+        var array = [1, 2, 3]
+        #expect(array.move(offsets: offsets, to: destination) == nil)
+        #expect(array == [1, 2, 3])
+        #expect(array.moving(offsets: offsets, to: destination) == nil)
+        let lifted: [Int]? = (1...3).moving(offsets: offsets, to: destination)
+        #expect(lifted == nil)
     }
 
     @Test
@@ -51,7 +72,7 @@ extension `MutableCollection Tests`.Test.Unit {
 
     @Test
     func `Any sequence lifts into the container the caller names`() {
-        let moved: ContiguousArray<Int> = (1...3).moving(offsets: [2], to: 0)
+        let moved: ContiguousArray<Int>? = (1...3).moving(offsets: [2], to: 0)
         #expect(moved == ContiguousArray([3, 1, 2]))
     }
 }
@@ -89,6 +110,28 @@ extension `MutableCollection Tests`.Test.Unit {
         var array = [1, 2, 3, 4, 5]
         #expect(array.rotate(to: 2) == 3)
         #expect(array == [3, 4, 5, 1, 2])
+    }
+
+    @Test(arguments: [(-1..<2, 0), (1..<4, 2), (1..<2, 0), (0..<2, 3)])
+    func `A rotation outside the elements does nothing and says so`(range: Range<Int>, start: Int) {
+        var array = [1, 2, 3]
+        #expect(array.rotate(in: range, to: start) == nil)
+        #expect(array == [1, 2, 3])
+    }
+
+    @Test(arguments: [-1, 4])
+    func `A whole collection is not rotated to a place outside it`(start: Int) {
+        var array = [1, 2, 3]
+        #expect(array.rotate(to: start) == nil)
+        #expect(array == [1, 2, 3])
+    }
+
+    @Test(arguments: [-1..<2, 1..<4])
+    func `A subrange outside the elements is neither separated nor partitioned`(range: Range<Int>) {
+        var array = [1, 2, 3]
+        #expect(array.separate(in: range, where: { $0 > 1 }) == nil)
+        #expect(array.partition(in: range, where: { $0 > 1 }) == nil)
+        #expect(array == [1, 2, 3])
     }
 
     @Test(arguments: [0, 1, 6, 13])
@@ -139,11 +182,11 @@ extension `MutableCollection Tests`.Test.Unit {
         #expect(first == 2)
         #expect(whole == [3, 4, 1, 2])
         var part = [1, 2, 3, 4]
-        let second: Int = part.separate(in: 0..<3, where: { $0 < 3 })
+        let second: Int? = part.separate(in: 0..<3, where: { $0 < 3 })
         #expect(second == 1)
         #expect(part == [3, 1, 2, 4])
         var parted = [1, 2, 3, 4]
-        let third: Int = parted.partition(in: 0..<3, where: { $0 < 3 })
+        let third: Int? = parted.partition(in: 0..<3, where: { $0 < 3 })
         #expect(third == 1)
         #expect(parted[0] == 3)
     }

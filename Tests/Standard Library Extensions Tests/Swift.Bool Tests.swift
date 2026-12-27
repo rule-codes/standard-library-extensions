@@ -25,6 +25,26 @@ extension `Bool Tests`.Test.Unit {
         #expect(Bool.any { if flag { true } else { false } } == flag)
         #expect(Bool.none { if flag { true } else { false } } == !flag)
         #expect(Bool.one { if flag { true } else { false } } == flag)
+        #expect(Bool.all { if flag { false } else { true } } == !flag)
+        #expect(Bool.any { if flag { false } else { true } } == !flag)
+        #expect(Bool.none { if flag { false } else { true } } == flag)
+        #expect(Bool.one { if flag { false } else { true } } == !flag)
+    }
+
+    @Test
+    func `one is held by exactly one true value, wherever it stands`() {
+        for first in [true, false] {
+            for second in [true, false] {
+                for third in [true, false] {
+                    let one = Bool.one {
+                        first
+                        second
+                        third
+                    }
+                    #expect(one == ([first, second, third].count { $0 } == 1))
+                }
+            }
+        }
     }
 
     @Test
@@ -45,6 +65,6 @@ extension `Bool Tests`.Test.Unit {
         #expect(Bool.Builder.All.buildPartialBlock(first: ()) == true)
         #expect(Bool.Builder.`Any`.buildPartialBlock(first: ()) == false)
         #expect(Bool.Builder.None.buildPartialBlock(first: ()) == true)
-        #expect(Bool.Builder.One.buildPartialBlock(first: ()) == 0)
+        #expect(Bool.Builder.One.buildPartialBlock(first: ()) == .none)
     }
 }

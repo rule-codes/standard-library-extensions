@@ -19,15 +19,14 @@ let package = Package(
             name: "Rival",
             path: "Rival"
         ),
-        // Swift 5 without MemberImportVisibility: here the members of every loaded module are in sight.
+        // Without MemberImportVisibility: here the members of every loaded module are in sight.
         .testTarget(
             name: "Standard Library Extensions Integration Tests",
             dependencies: [
                 .target(name: "Rival"),
                 .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
             ],
-            path: "Standard Library Extensions Integration Tests",
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            path: "Standard Library Extensions Integration Tests"
         ),
     ],
     swiftLanguageModes: [.v6]

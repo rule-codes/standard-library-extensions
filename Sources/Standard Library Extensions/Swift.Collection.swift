@@ -9,17 +9,15 @@ extension Swift.Collection {
     @inlinable
     @_disfavoredOverload
     public func elements(in range: Range<Index>) -> SubSequence? {
-        guard range.lowerBound >= startIndex,
-            range.upperBound <= endIndex,
-            range.lowerBound <= range.upperBound
-        else { return nil }
+        guard range.lowerBound >= startIndex, range.upperBound <= endIndex else { return nil }
         return self[range]
     }
 
     @inlinable
     @_disfavoredOverload
-    public func split(at index: Index) -> (SubSequence, SubSequence) {
-        (self[startIndex..<index], self[index..<endIndex])
+    public func split(at index: Index) -> (SubSequence, SubSequence)? {
+        guard index >= startIndex, index <= endIndex else { return nil }
+        return (self[..<index], self[index...])
     }
 
     @inlinable

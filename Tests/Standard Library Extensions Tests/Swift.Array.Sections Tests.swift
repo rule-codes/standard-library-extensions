@@ -43,4 +43,14 @@ struct `Swift.Array.Sections Tests` {
         #expect(sections == [String].Sections<String>(sectioned: rows))
         #expect(sections != [String].Sections<String>(sectioned: rows.reversed()))
     }
+
+    @Test
+    func `the place after the last section, or after its last element, is no place`() async {
+        await #expect(processExitsWith: .failure) {
+            _ = [Int].Sections<String>(sectioned: [(1, "a"), (2, "b")])[2]
+        }
+        await #expect(processExitsWith: .failure) {
+            _ = [Int].Sections<String>(sectioned: [(1, "a"), (2, "b")])[0][1]
+        }
+    }
 }

@@ -39,6 +39,14 @@ struct `Swift.Array.Criterion Tests` {
     }
 
     @Test
+    func `A later key does not overrule a descending one`() {
+        let pairs = [(1, 0), (2, 1), (3, 2), (2, 0), (1, 1)]
+        let sorted = pairs.sorted(by: .descending(\.0), .ascending(\.1))
+        #expect(sorted.map(\.0) == [3, 2, 2, 1, 1])
+        #expect(sorted.map(\.1) == [2, 0, 1, 0, 1])
+    }
+
+    @Test
     func `One key gives what sorting by it gives`() {
         #expect([3, 1, 2].sorted(by: .ascending { $0 }) == [1, 2, 3])
         #expect([3, 1, 2].sorted(by: .descending { $0 }) == [3, 2, 1])

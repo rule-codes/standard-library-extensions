@@ -1,37 +1,45 @@
 extension Swift.MutableCollection {
 
     @inlinable
-    @discardableResult
     @_disfavoredOverload
-    public mutating func rotate(to newStart: Index) -> Index {
+    public mutating func rotate(to newStart: Index) -> Index? {
         rotate(in: startIndex..<endIndex, to: newStart)
     }
 
     @inlinable
-    @discardableResult
     @_disfavoredOverload
-    public mutating func rotate(in subrange: Range<Index>, to newStart: Index) -> Index {
-        precondition(subrange.lowerBound >= startIndex && subrange.upperBound <= endIndex)
-        precondition(newStart >= subrange.lowerBound && newStart <= subrange.upperBound)
-        if newStart == subrange.upperBound { return subrange.lowerBound }
-        if newStart == subrange.lowerBound { return subrange.upperBound }
-        var write = subrange.lowerBound
+    public mutating func rotate(in subrange: Range<Index>, to newStart: Index) -> Index? {
+        guard subrange.lowerBound >= startIndex, subrange.upperBound <= endIndex,
+            newStart >= subrange.lowerBound, newStart <= subrange.upperBound
+        else { return nil }
+        return rotate(from: subrange.lowerBound, through: newStart, until: subrange.upperBound)
+    }
+
+    @inlinable
+    mutating func rotate(from start: Index, through newStart: Index, until end: Index) -> Index {
+        if newStart == end { return start }
+        if newStart == start { return end }
+        var write = start
         var middle = newStart
-        var result: Index?
-        while write != middle && middle != subrange.upperBound {
-            var read = middle
-            var next = write
-            while read != subrange.upperBound {
-                if write == next { next = read }
-                swapAt(write, read)
-                formIndex(after: &write)
-                formIndex(after: &read)
-            }
-            if result == nil { result = write }
-            middle = next
+        exchange(&write, &middle, until: end)
+        let result = write
+        while write != middle && middle != end {
+            exchange(&write, &middle, until: end)
         }
-        if let result { return result }
-        return middle == subrange.upperBound ? subrange.lowerBound : subrange.upperBound
+        return result
+    }
+
+    @inlinable
+    mutating func exchange(_ write: inout Index, _ middle: inout Index, until end: Index) {
+        var read = middle
+        var next = write
+        while read != end {
+            if write == next { next = read }
+            swapAt(write, read)
+            formIndex(after: &write)
+            formIndex(after: &read)
+        }
+        middle = next
     }
 
     @inlinable
@@ -39,8 +47,8 @@ extension Swift.MutableCollection {
     public mutating func partition<E: Swift.Error>(
         in subrange: Range<Index>,
         where predicate: (Element) throws(E) -> Bool
-    ) throws(E) -> Index {
-        precondition(subrange.lowerBound >= startIndex && subrange.upperBound <= endIndex)
+    ) throws(E) -> Index? {
+        guard subrange.lowerBound >= startIndex, subrange.upperBound <= endIndex else { return nil }
         var boundary = subrange.lowerBound
         var current = subrange.lowerBound
         while current != subrange.upperBound {
@@ -57,17 +65,16 @@ extension Swift.MutableCollection {
     @discardableResult
     @_disfavoredOverload
     public mutating func separate<E: Swift.Error>(where predicate: (Element) throws(E) -> Bool) throws(E) -> Index {
-        try separate(in: startIndex..<endIndex, where: predicate)
+        try separate(from: startIndex, count: count, where: predicate)
     }
 
     @inlinable
-    @discardableResult
     @_disfavoredOverload
     public mutating func separate<E: Swift.Error>(
         in subrange: Range<Index>,
         where predicate: (Element) throws(E) -> Bool
-    ) throws(E) -> Index {
-        precondition(subrange.lowerBound >= startIndex && subrange.upperBound <= endIndex)
+    ) throws(E) -> Index? {
+        guard subrange.lowerBound >= startIndex, subrange.upperBound <= endIndex else { return nil }
         let count = distance(from: subrange.lowerBound, to: subrange.upperBound)
         return try separate(from: subrange.lowerBound, count: count, where: predicate)
     }
@@ -84,6 +91,6 @@ extension Swift.MutableCollection {
         let middle = index(start, offsetBy: half)
         let left = try separate(from: start, count: half, where: predicate)
         let right = try separate(from: middle, count: count - half, where: predicate)
-        return rotate(in: left..<right, to: middle)
+        return rotate(from: left, through: middle, until: right)
     }
 }

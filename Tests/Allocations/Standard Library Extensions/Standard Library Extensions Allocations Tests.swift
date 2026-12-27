@@ -12,10 +12,6 @@
             let id: Int
         }
 
-        // SAFETY: changed only by the serialized tests of this suite, one at a time.
-        nonisolated(unsafe) static var numbers = [1, 2, 3]
-        // SAFETY: changed only by the serialized tests of this suite, one at a time.
-        nonisolated(unsafe) static var members: Set<Int> = [1, 2]
         static let array = [1, 2, 3]
         static let set: Set<Int> = [1, 2]
         static let items = [Item(id: 1), Item(id: 2)]
@@ -39,8 +35,8 @@
             Self.record(
                 "Swift.Actor.run(_: (isolated Swift.Actor) throws(Failure) -> sending R)",
                 expected: 0,
-                past: { Benchmark.consume(Self.counter.assumeIsolated { _ in 1 }) },
-                counting: { Benchmark.consume(Self.counter.assumeIsolated { $0.run { _ in 1 } }) }
+                past: { Benchmark.consume(Task.immediate { await Self.counter.one() }) },
+                counting: { Benchmark.consume(Task.immediate { await Self.counter.ran() }) }
             )
             Self.record(
                 "Swift.Actor.run(_: (isolated Swift.Actor) async throws(Failure) -> sending R)",
@@ -52,13 +48,14 @@
 
         @Test
         func `Swift.MutableCollection.rotate(in:to:) that moves nothing`() {
+            let numbers = [1, 2, 3]
             Self.record(
                 "Swift.MutableCollection.rotate(in:to:) of shared storage that moves nothing",
                 expected: 0,
-                past: { Benchmark.consume(Self.numbers) },
+                past: { Benchmark.consume(numbers) },
                 counting: {
-                    var copy = Self.numbers
-                    copy.rotate(in: copy.startIndex..<copy.endIndex, to: copy.endIndex)
+                    var copy = numbers
+                    Benchmark.consume(copy.rotate(in: copy.startIndex..<copy.endIndex, to: copy.endIndex))
                     Benchmark.consume(copy)
                 }
             )
@@ -103,18 +100,19 @@
 
         @Test
         func `Mutating calls, in place`() {
+            var numbers = [1, 2, 3]
+            var members: Set<Int> = [1, 2]
             Self.record("Swift.MutableCollection.move(offsets:to:)", expected: 0) {
-                Self.numbers.move(offsets: CollectionOfOne(0), to: 3)
-                Benchmark.consume(Self.numbers.count)
+                Benchmark.consume(numbers.move(offsets: CollectionOfOne(0), to: 3))
             }
             Self.record("Swift.SetAlgebra.toggle(_:)", expected: 0) {
-                Self.members.toggle(1)
-                Self.members.toggle(1)
-                Benchmark.consume(Self.members.count)
+                members.toggle(1)
+                members.toggle(1)
+                Benchmark.consume(members.count)
             }
             Self.record("Swift.SetAlgebra.replace(_:with:)", expected: 0) {
-                Self.members.replace(1, with: 1)
-                Benchmark.consume(Self.members.count)
+                members.replace(1, with: 1)
+                Benchmark.consume(members.count)
             }
         }
 
@@ -144,7 +142,9 @@
 
         @Test
         func `Calls that read in place`() {
-            Self.record("Swift.Array.elements(in: Range<Index>)", expected: 0) { Benchmark.consume(Self.array.elements(in: 0..<2)) }
+            var numbers = [1, 2, 3]
+            var members: Set<Int> = [1, 2]
+            Self.record("Swift.Collection.elements(in:)", expected: 0) { Benchmark.consume(Self.array.elements(in: 0..<2)) }
             Self.record("Swift.Array.elements(in: ClosedRange<Index>)", expected: 0) { Benchmark.consume(Self.array.elements(in: 0...1)) }
             Self.record("Swift.Sequence.first(_:id:)", expected: 0) { Benchmark.consume([Item].first(Self.items, id: 2)) }
             Self.record("Swift.Sequence.first(id:)", expected: 0) { Benchmark.consume(Self.items.first(id: 2)) }
@@ -213,6 +213,10 @@
     actor Counter {
         static let inline = Inline()
         nonisolated var unownedExecutor: UnownedSerialExecutor { Self.inline.asUnownedSerialExecutor() }
+
+        func one() -> Int { 1 }
+
+        func ran() -> Int { run { _ in 1 } }
     }
 
     final class Inline: SerialExecutor {

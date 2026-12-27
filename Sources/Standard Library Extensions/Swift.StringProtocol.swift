@@ -14,28 +14,26 @@ extension Swift.StringProtocol {
 
     @inlinable
     public func uppercased(_ leading: Swift.String.Leading) -> String {
-        let count: Int
-        switch leading {
-        case .first:
-            count = isEmpty ? 0 : 1
-
-        case .word:
-            count = prefix(while: \.isLowercase).count
-        }
-        return prefix(count).uppercased() + dropFirst(count)
+        let head =
+            switch leading {
+            case .first: prefix(1)
+            case .word: prefix(while: \.isLowercase)
+            }
+        return head.uppercased() + self[head.endIndex...]
     }
 
     @inlinable
     public func lowercased(_ leading: Swift.String.Leading) -> String {
-        let count: Int
+        let head: SubSequence
         switch leading {
         case .first:
-            count = isEmpty ? 0 : 1
+            head = prefix(1)
 
         case .word:
-            let capitals = prefix(while: \.isUppercase).count
-            count = capitals > 1 && capitals < self.count ? capitals - 1 : capitals
+            let capitals = prefix(while: \.isUppercase)
+            let isWhole = capitals.endIndex == endIndex || capitals.dropFirst().isEmpty
+            head = isWhole ? capitals : capitals.dropLast()
         }
-        return prefix(count).lowercased() + dropFirst(count)
+        return head.lowercased() + self[head.endIndex...]
     }
 }

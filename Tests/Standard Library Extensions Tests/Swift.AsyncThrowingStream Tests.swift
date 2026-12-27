@@ -40,3 +40,43 @@ extension `AsyncThrowingStream Tests`.Test.Unit {
         #expect(collected == [1])
     }
 }
+
+extension `AsyncThrowingStream Tests`.Test.Unit {
+    @Test(.timeLimit(.minutes(1)))
+    func `Two readers of one stream get each element once`() async throws {
+        let count = 2000
+        let base = AsyncStream<Int> { continuation in
+            for element in 0..<count { continuation.yield(element) }
+            continuation.finish()
+        }
+        let stream = AsyncThrowingStream(base)
+        let read = try await withThrowingTaskGroup(of: [Int].self) { group in
+            for _ in 0..<4 {
+                group.addTask {
+                    var elements: [Int] = []
+                    for try await element in stream { elements.append(element) }
+                    return elements
+                }
+            }
+            return try await group.reduce(into: []) { $0 += $1 }
+        }
+        #expect(read.sorted() == Array(0..<count))
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `A reader that waits for another gets the next element`() async throws {
+        let (base, continuation) = AsyncStream.makeStream(of: Int.self)
+        let stream = AsyncThrowingStream(base)
+        let readers = (0..<2).map { _ in
+            Task.immediate { () async throws -> Int? in
+                var iterator = stream.makeAsyncIterator()
+                return try await iterator.next()
+            }
+        }
+        continuation.yield(1)
+        continuation.yield(2)
+        var read: [Int?] = []
+        for reader in readers { read.append(try await reader.value) }
+        #expect(Set(read) == [1, 2])
+    }
+}

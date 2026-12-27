@@ -2,7 +2,8 @@ extension Swift.Array {
 
     @inlinable
     @_disfavoredOverload
-    public func removing(at index: Index) -> [Element] {
+    public func removing(at index: Index) -> [Element]? {
+        guard index >= 0, index < count else { return nil }
         var result = self
         result.remove(at: index)
         return result
@@ -10,7 +11,8 @@ extension Swift.Array {
 
     @inlinable
     @_disfavoredOverload
-    public func inserting(_ element: Element, at index: Index) -> [Element] {
+    public func inserting(_ element: Element, at index: Index) -> [Element]? {
+        guard index >= 0, index <= count else { return nil }
         var result = self
         result.insert(element, at: index)
         return result
@@ -18,21 +20,8 @@ extension Swift.Array {
 
     @inlinable
     @_disfavoredOverload
-    public func elements(in range: Range<Index>) -> ArraySlice<Element>? {
-        guard range.lowerBound >= 0,
-            range.upperBound <= count,
-            range.lowerBound <= range.upperBound
-        else { return nil }
-        return self[range]
-    }
-
-    @inlinable
-    @_disfavoredOverload
     public func elements(in range: ClosedRange<Index>) -> ArraySlice<Element>? {
-        guard range.lowerBound >= 0,
-            range.upperBound < count,
-            range.lowerBound <= range.upperBound
-        else { return nil }
+        guard range.lowerBound >= 0, range.upperBound < count else { return nil }
         return self[range]
     }
 }

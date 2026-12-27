@@ -43,6 +43,26 @@ extension `Collection Builders Tests`.Test.Unit {
     func `an array with one element removed or inserted`() {
         #expect([1, 2, 3].removing(at: 1) == [1, 3])
         #expect([1, 3].inserting(2, at: 1) == [1, 2, 3])
+        #expect([1, 2].removing(at: 0) == [2])
+        #expect([1, 2].inserting(0, at: 0) == [0, 1, 2])
+        #expect([1, 2].inserting(3, at: 2) == [1, 2, 3])
+    }
+
+    @Test(arguments: [-1, 2, .min, .max])
+    func `an array has nothing to remove outside its elements`(index: Int) {
+        #expect([1, 2].removing(at: index) == nil)
+        #expect([1, 2].inserting(3, at: index == 2 ? 3 : index) == nil)
+    }
+
+    @Test
+    func `a success before a part that may be missing is the first success`() {
+        struct Failed: Swift.Error {}
+        let skipped = Bool.random() && false
+        let first = Result<Int, Failed>.first {
+            Result<Int, Failed>.success(1)
+            if skipped { 2 }
+        }
+        #expect(first.success == 1)
     }
 
     @Test

@@ -68,10 +68,20 @@ extension `Collection Trimming Tests`.Test.Unit {
     }
 
     @Test
-    func `split at an index gives the parts before and from it`() {
-        let (front, back) = [1, 2, 3].split(at: 1)
+    func `split at an index gives the parts before and from it`() throws {
+        let (front, back) = try #require([1, 2, 3].split(at: 1))
         #expect(front == [1])
         #expect(back == [2, 3])
+    }
+
+    @Test
+    func `split at either end gives one empty part, and outside nothing`() throws {
+        let (none, all) = try #require([1, 2].split(at: 0))
+        #expect(none.isEmpty && all == [1, 2])
+        let (whole, rest) = try #require([1, 2].split(at: 2))
+        #expect(whole == [1, 2] && rest.isEmpty)
+        #expect([1, 2].split(at: -1) == nil)
+        #expect([1, 2].split(at: 3) == nil)
     }
 
     @Test

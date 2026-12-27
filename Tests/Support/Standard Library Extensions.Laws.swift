@@ -140,11 +140,14 @@ extension `Standard Library Extensions`.Laws {
     ) -> Bool {
         let moved = Set(offsets).sorted()
         var result = array
-        result.move(offsets: offsets, to: destination)
+        let place = result.move(offsets: offsets, to: destination)
+        guard (0...array.count).contains(destination), moved.allSatisfy(array.indices.contains) else {
+            return place == nil && result == array
+        }
         let kept = array.indices.filter { !moved.contains($0) }
         let before = kept.filter { $0 < destination }.map { array[$0] }
         let after = kept.filter { $0 >= destination }.map { array[$0] }
-        return result == before + moved.map { array[$0] } + after
+        return place == before.count..<(before.count + moved.count) && result == before + moved.map { array[$0] } + after
     }
 
     public static func range(of needle: String, in haystack: String) -> Bool {
@@ -187,7 +190,7 @@ extension `Standard Library Extensions`.Laws {
         return range.overlap(other) == intersection
     }
 
-    public static func mean<Element: BinaryInteger>(_ values: [Element]) -> Bool {
+    public static func mean<Element: FixedWidthInteger>(_ values: [Element]) -> Bool {
         guard !values.isEmpty else { return values.mean() == nil }
         return values.mean() == values.reduce(0, +) / Element(values.count)
     }
