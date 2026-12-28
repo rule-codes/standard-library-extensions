@@ -1,6 +1,6 @@
 extension Swift.Bool.Builder.One {
 
-    @frozen public enum Count: Swift.Hashable, Swift.Sendable {
+    @frozen public enum Count: Swift.Hashable {
 
         case none
 
