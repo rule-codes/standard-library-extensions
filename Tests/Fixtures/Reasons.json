@@ -140,20 +140,6 @@
     "writer": 9722
   },
   {
-    "place": "Sources/Standard Library Extensions/Swift.BidirectionalCollection.swift index index",
-    "digest": "abc57167721f3b15-efefd583fb8f9536",
-    "claim": "safe",
-    "reason": "The loop runs only while `start != startIndex`, so there is an index before start, which is endIndex or an index this loop made.",
-    "writer": 9722
-  },
-  {
-    "place": "Sources/Standard Library Extensions/Swift.BidirectionalCollection.swift index index",
-    "digest": "60432d171e100f5a-efefd583fb8f9536",
-    "claim": "safe",
-    "reason": "previous is the index before start, by `let previous = index(before: start)`, so it holds an element.",
-    "writer": 9722
-  },
-  {
     "place": "Sources/Standard Library Extensions/Swift.BidirectionalCollection.swift suffix index",
     "digest": "41e2262f5e90b4d6-efefd583fb8f9536",
     "claim": "safe",
@@ -165,76 +151,6 @@
     "digest": "6377180ffcdcc984-efefd583fb8f9536",
     "claim": "safe",
     "reason": "index(ofSuffix:) returns endIndex or an index it reached by index(before:) while `start != startIndex`, so the slice up to it exists.",
-    "writer": 9722
-  },
-  {
-    "place": "Sources/Standard Library Extensions/Swift.BidirectionalCollection.swift ends index",
-    "digest": "885e544e2634d3f5-4c912fa1c3b3a63f",
-    "claim": "safe",
-    "reason": "The line before, `guard own != startIndex else { return false }`, leaves only an index that has one before it.",
-    "writer": 9722
-  },
-  {
-    "place": "Sources/Standard Library Extensions/Swift.BidirectionalCollection.swift ends index",
-    "digest": "b1ff8d9c08c294f7-4c912fa1c3b3a63f",
-    "claim": "safe",
-    "reason": "The loop runs only while `other != suffix.startIndex`, so there is an index before other.",
-    "writer": 9722
-  },
-  {
-    "place": "Sources/Standard Library Extensions/Swift.BidirectionalCollection.swift ends index",
-    "digest": "9f432a7d51a612fb-4c912fa1c3b3a63f",
-    "claim": "safe",
-    "reason": "own was moved back from an index after the start by `formIndex(before: &own)`, so it holds an element.",
-    "writer": 9722
-  },
-  {
-    "place": "Sources/Standard Library Extensions/Swift.BidirectionalCollection.swift ends index",
-    "digest": "0d86e8f470213144-4c912fa1c3b3a63f",
-    "claim": "safe",
-    "reason": "other was moved back from an index after the start by `suffix.formIndex(before: &other)`, so it holds an element.",
-    "writer": 9722
-  },
-  {
-    "place": "Sources/Standard Library Extensions/Swift.Collection where Element is Equatable.swift range index",
-    "digest": "860f7690a73f982c-efefd583fb8f9536",
-    "claim": "safe",
-    "reason": "The line before, `guard end != endIndex else { return nil }`, leaves only an index with an element; end starts at start and moves by formIndex(after:).",
-    "writer": 9722
-  },
-  {
-    "place": "Sources/Standard Library Extensions/Swift.Collection where Element is Equatable.swift range index",
-    "digest": "0cb9558352c9090d-efefd583fb8f9536",
-    "claim": "safe",
-    "reason": "The loop runs only while `next != pattern.endIndex`, and next starts at pattern.startIndex, so it holds an element.",
-    "writer": 9722
-  },
-  {
-    "place": "Sources/Standard Library Extensions/Swift.Collection where Element is Equatable.swift range index",
-    "digest": "91cb6df7d2c65dfa-efefd583fb8f9536",
-    "claim": "safe",
-    "reason": "`guard end != endIndex else { return nil }` stands above in the same pass, so end has an index after it.",
-    "writer": 9722
-  },
-  {
-    "place": "Sources/Standard Library Extensions/Swift.Collection where Element is Equatable.swift range index",
-    "digest": "4942ad743df92f81-efefd583fb8f9536",
-    "claim": "safe",
-    "reason": "The loop runs only while `next != pattern.endIndex`, so next has an index after it.",
-    "writer": 9722
-  },
-  {
-    "place": "Sources/Standard Library Extensions/Swift.Collection where Element is Equatable.swift range range",
-    "digest": "2e3b4ab4f6d53d6d-efefd583fb8f9536",
-    "claim": "safe",
-    "reason": "end is set by `var end = start` and only moves by formIndex(after:), so it is never before start.",
-    "writer": 9722
-  },
-  {
-    "place": "Sources/Standard Library Extensions/Swift.Collection where Element is Equatable.swift range index",
-    "digest": "3d4985dce3fc48ec-efefd583fb8f9536",
-    "claim": "safe",
-    "reason": "The outer loop runs only while `start != endIndex`, so start has an index after it.",
     "writer": 9722
   },
   {
@@ -266,13 +182,6 @@
     "writer": 9722
   },
   {
-    "place": "Sources/Standard Library Extensions/Swift.Collection.swift withContiguousStorageIfAvailable unseen",
-    "digest": "b74c694be126ffba",
-    "claim": "safe",
-    "reason": "Result.get() gives the value or throws the error that the closure above stored; it has no other outcome.",
-    "writer": 9722
-  },
-  {
     "place": "Sources/Standard Library Extensions/Swift.Collection.swift trimming index",
     "digest": "d1244d09cf0e4fe4-4c912fa1c3b3a63f",
     "claim": "safe",
@@ -284,27 +193,6 @@
     "digest": "357640f196a14720-4c912fa1c3b3a63f",
     "claim": "safe",
     "reason": "`start = current` runs before `end = index(after: current)` in the first pass that finds an element, and later passes only move end forward.",
-    "writer": 9722
-  },
-  {
-    "place": "Sources/Standard Library Extensions/Swift.Collection.swift index index",
-    "digest": "72db7414775edbe2-efefd583fb8f9536",
-    "claim": "safe",
-    "reason": "`end != endIndex` is tested first in the same condition, and end starts at startIndex and moves by formIndex(after:).",
-    "writer": 9722
-  },
-  {
-    "place": "Sources/Standard Library Extensions/Swift.Collection.swift index index",
-    "digest": "e24af848f5849274-efefd583fb8f9536",
-    "claim": "safe",
-    "reason": "The loop runs only while `end != endIndex`, so end has an index after it.",
-    "writer": 9722
-  },
-  {
-    "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift move unseen",
-    "digest": "152a29a11b5a2e37-efefd583fb8f9536",
-    "claim": "safe",
-    "reason": "The capacity is `let count = self.count`, the count of a collection, never negative.",
     "writer": 9722
   },
   {
@@ -326,13 +214,6 @@
     "digest": "2d9cb44d6565daf0-efefd583fb8f9536",
     "claim": "safe",
     "reason": "`guard offset >= startIndex, offset < endIndex else { return nil }` makes the difference at least 0 and less than count.",
-    "writer": 9722
-  },
-  {
-    "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift move unseen",
-    "digest": "c6fe49da6f991e1f-efefd583fb8f9536",
-    "claim": "safe",
-    "reason": "The capacity is `let count = self.count`, the count of a collection, never negative.",
     "writer": 9722
   },
   {
@@ -782,5 +663,12 @@
     "claim": "unnoticeable",
     "reason": "The count made here only feeds `pieces.reserveCapacity(count)`, so a wrong count changes only how often the array grows.",
     "writer": 9722
+  },
+  {
+    "place": "Sources/Standard Library Extensions/Swift.RandomNumberGenerator.swift unit conversion",
+    "digest": "ad5ef8f5f99d1932",
+    "claim": "safe",
+    "reason": "bits is the smaller of significandBitCount + 1 and UInt64.bitWidth, so -bits is at least -64, and a signed integer of 8 bits already holds that; every exponent is a SignedInteger.",
+    "writer": 10172
   }
 ]
