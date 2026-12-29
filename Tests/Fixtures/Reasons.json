@@ -155,28 +155,28 @@
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Collection.swift index index",
-    "digest": "46a06d55c9015aaa-efefd583fb8f9536",
+    "digest": "d0422eaf0eec3536-4c912fa1c3b3a63f",
     "claim": "safe",
     "reason": "startIndex and endIndex are the two ends of this collection, so there is a distance between them.",
     "writer": 9722
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Collection.swift index index",
-    "digest": "793305c04287bf7a-efefd583fb8f9536",
+    "digest": "af6bfea1447eca3c-4c912fa1c3b3a63f",
     "claim": "safe",
     "reason": "half is length / 2, and `while length > 0` keeps length the distance from low to the end of what is left, so middle stands at or after low and before that end.",
     "writer": 9722
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Collection.swift index index",
-    "digest": "f449550ab85995ea-efefd583fb8f9536",
+    "digest": "264e23deade5798c-4c912fa1c3b3a63f",
     "claim": "safe",
     "reason": "middle stands less than length after low, by `let half = length / 2` in `while length > 0`, so it holds an element.",
     "writer": 9722
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Collection.swift index index",
-    "digest": "42141e4a2fdfd4b0-efefd583fb8f9536",
+    "digest": "53a7298fc8d081c0-4c912fa1c3b3a63f",
     "claim": "safe",
     "reason": "middle holds an element, by `let half = length / 2` in `while length > 0`, so there is an index after it.",
     "writer": 9722
