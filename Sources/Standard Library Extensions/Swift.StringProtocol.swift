@@ -17,7 +17,7 @@ extension Swift.StringProtocol {
         let head =
             switch leading {
             case .first: prefix(1)
-            case .word: prefix(while: \.isLowercase)
+            case .word: prefix(while: { $0.isLowercase })
             }
         return head.uppercased() + self[head.endIndex...]
     }
@@ -30,7 +30,7 @@ extension Swift.StringProtocol {
             head = prefix(1)
 
         case .word:
-            let capitals = prefix(while: \.isUppercase)
+            let capitals = prefix(while: { $0.isUppercase })
             let isWhole = capitals.endIndex == endIndex || capitals.dropFirst().isEmpty
             head = isWhole ? capitals : capitals.dropLast()
         }
