@@ -39,7 +39,7 @@ struct `Swift.RandomNumberGenerator Tests` {
         var copy = generator
         for _ in 0..<10_000 {
             let draw = generator.unit(as: Double.self)
-            #expect(draw == Double(copy.next() >> 11) * 0x1p-53)
+            #expect(draw == Double(copy.words.next() >> 11) * 0x1p-53)
             #expect(draw >= 0 && draw < 1)
         }
     }
