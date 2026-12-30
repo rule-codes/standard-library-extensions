@@ -240,7 +240,7 @@ extension `Standard Library Extensions`.Laws {
         var floatDrawn = generator
         var floatCopy = generator
         let float = floatDrawn.unit(as: Float.self)
-        return double == Double(copy.words.next() >> 11) * 0x1p-53 && double >= 0 && double < 1
+        return double == Double(copy.next() >> 11) * 0x1p-53 && double >= 0 && double < 1
             && float == Float(floatCopy.next() >> 40) * 0x1p-24 && float >= 0 && float < 1
     }
 
