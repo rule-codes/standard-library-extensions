@@ -18,4 +18,11 @@ struct `Swift.RangeReplaceableCollection where Element is Equatable Tests` {
     func `an empty pattern stands between all elements and at both ends`() {
         #expect("ab".replacing("", with: "-") == "-a-b-")
     }
+
+    @Test
+    func `no more places than asked are replaced`() {
+        #expect("%@ and %@".replacing("%@", with: "a", maxReplacements: 1) == "a and %@")
+        #expect("aaa".replacing("a", with: "b", maxReplacements: 0) == "aaa")
+        #expect("ab".replacing("", with: "-", maxReplacements: 2) == "-a-b")
+    }
 }

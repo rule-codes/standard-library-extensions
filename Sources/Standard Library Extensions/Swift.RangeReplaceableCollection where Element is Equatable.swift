@@ -5,19 +5,25 @@
         @inlinable
         public func replacing(
             _ pattern: some Swift.Collection<Element>,
-            with replacement: some Swift.Collection<Element>
+            with replacement: some Swift.Collection<Element>,
+            maxReplacements: Int = .max
         ) -> Self {
+            var remaining = maxReplacements
             var result = Self()
             guard !pattern.isEmpty else {
-                result.append(contentsOf: replacement)
                 for element in self {
+                    if remaining > 0 {
+                        result.append(contentsOf: replacement)
+                        remaining -= 1
+                    }
                     result.append(element)
-                    result.append(contentsOf: replacement)
                 }
+                if remaining > 0 { result.append(contentsOf: replacement) }
                 return result
             }
             var rest = self[...]
-            while let match = rest.range(of: pattern) {
+            while remaining > 0, let match = rest.range(of: pattern) {
+                remaining -= 1
                 result.append(contentsOf: rest[..<match.lowerBound])
                 result.append(contentsOf: replacement)
                 rest = rest[match.upperBound...]
