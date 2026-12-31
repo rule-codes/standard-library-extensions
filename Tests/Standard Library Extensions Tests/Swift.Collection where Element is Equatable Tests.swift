@@ -27,4 +27,21 @@ struct `Swift.Collection where Element is Equatable Tests` {
         #expect([Int]().range(of: []) == 0..<0)
         #expect([1, 1, 2].range(of: [1, 2]) == 1..<3)
     }
+
+    @Test
+    func `a run of elements is contained where it stands whole`() {
+        #expect("one, two".contains(", "))
+        #expect(!"one,two".contains(", "))
+        #expect([1, 2, 3].contains([2, 3]))
+    }
+
+    @Test
+    func `a collection is split at a run of elements`() {
+        #expect("a, b, , c".split(separator: ", ") == ["a", "b", "c"])
+        #expect("a--b----c".split(separator: "--") == ["a", "b", "c"])
+        #expect("a--b----c".split(separator: "--", omittingEmptySubsequences: false) == ["a", "b", "", "c"])
+        #expect("a--b----c".split(separator: "--", maxSplits: 1) == ["a", "b----c"])
+        #expect("ab".split(separator: "" as String, omittingEmptySubsequences: false) == ["", "a", "b", ""])
+        #expect("".split(separator: "" as String, omittingEmptySubsequences: false) == [""])
+    }
 }
