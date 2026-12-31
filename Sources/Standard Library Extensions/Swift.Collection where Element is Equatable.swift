@@ -27,6 +27,7 @@ extension Swift.Collection where Element: Equatable {
         @_disfavoredOverload
         public func contains(_ other: some Swift.Collection<Element>) -> Bool { range(of: other) != nil }
 
+        // SOURCE: Swift standard library, Collection.split(separator:maxSplits:omittingEmptySubsequences:)
         @inlinable
         @_disfavoredOverload
         public func split(
