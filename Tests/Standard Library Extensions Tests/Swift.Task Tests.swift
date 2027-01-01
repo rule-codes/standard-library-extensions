@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Standard_Library_Extensions
@@ -11,13 +12,13 @@ extension `Task Tests` {
 }
 
 extension `Task Tests`.Test.Unit {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `cancellableValue gives the task's value`() async {
         let task = Task { 5 }
         #expect(await task.cancellableValue == 5)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `cancellableValue cancels the task when its waiter is cancelled`() async {
         let inner = Task<Bool, Never> {
             do {
@@ -31,7 +32,7 @@ extension `Task Tests`.Test.Unit {
         #expect(await outer.value == true)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `never throws at once in a task that is already cancelled`() async {
         let waiting = Task<Bool, Never> {
             unsafe withUnsafeCurrentTask { unsafe $0?.cancel() }
@@ -44,16 +45,18 @@ extension `Task Tests`.Test.Unit {
         #expect(await waiting.value == true)
     }
 
-    @Test(.timeLimit(.minutes(1)))
-    func `never throws when its task is cancelled while it waits`() async throws {
-        let waiting = Task<Bool, Never> {
+    @Test(.hang) @MainActor
+    func `never throws when its task is cancelled while it waits`() async {
+        let (begun, begin) = AsyncStream<Void>.makeStream()
+        let waiting = Task<Bool, Never> { @MainActor in
+            begin.yield()
             do {
                 try await Task<Never, Never>.never()
             } catch {
                 return true
             }
         }
-        try await Task<Never, Never>.sleep(for: .milliseconds(50))
+        for await _ in begun { break }
         waiting.cancel()
         #expect(await waiting.value == true)
     }
