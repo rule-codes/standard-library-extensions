@@ -38,6 +38,15 @@ struct `Swift.Array.Sections Tests` {
     }
 
     @Test
+    func `a second name after a run of the first keeps the run's elements`() {
+        let sections = [Int].Sections<String>(sectioned: [(1, "a"), (2, "a"), (3, "b"), (4, "a"), (5, "c")])
+        #expect(sections.names == ["a", "b", "c"])
+        #expect(sections.map { Array($0) } == [[1, 2, 4], [3], [5]])
+        #expect(sections.index(ofSectionNamed: "a") == 0)
+        #expect(sections.index(ofSectionNamed: "c") == 2)
+    }
+
+    @Test
     func `equality compares each section by name and elements`() {
         let sections = [String].Sections<String>(sectioned: rows)
         #expect(sections == [String].Sections<String>(sectioned: rows))

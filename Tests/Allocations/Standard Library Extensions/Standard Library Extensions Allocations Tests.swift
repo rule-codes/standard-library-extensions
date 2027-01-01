@@ -21,6 +21,8 @@
 
         static let one: Set<Int> = [1]
         static let sections = [Int].Sections<String>(elements: [1, 2], sectionName: "All")
+        static let rows = [(1, "All"), (2, "All")]
+        static let bytes = [UInt8]("a string too long to be stored inline".utf8) + [0]
 
         static func trimmed<C: Swift.Collection>(_ collection: C) -> C.SubSequence where C.Element == Int {
             collection.trimming(Self.one)

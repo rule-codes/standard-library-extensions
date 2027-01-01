@@ -1,59 +1,59 @@
 [
   {
     "place": "Sources/Standard Library Extensions/Swift.Array.Sections.swift subscript index",
-    "digest": "4027da84572bf9e6-6493b726d6b5facb",
+    "digest": "4027da84572bf9e6-71701b643fbf8db2",
     "claim": "precondition",
     "reason": "The signature is fixed by RandomAccessCollection, whose subscript can neither fail nor return nothing: the position is one of indices.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift sort call",
-    "digest": "78c7df00d98c7c99-6be781abafe80a14",
+    "digest": "78c7df00d98c7c99-acaceb93ccc92e35",
     "claim": "safe",
     "reason": "range is a part of indices and `let middle = range.lowerBound + range.count / 2` lies in it.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift merge call",
-    "digest": "a56fb746a40d9d45-f49e206e5ce254cc",
+    "digest": "a56fb746a40d9d45-2b87c09032f2faa5",
     "claim": "safe",
     "reason": "`joint` lies from left to right and left is not below range.lowerBound, so the part is inside range, and merge itself returns at once unless `range.lowerBound < middle && middle < range.upperBound`.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift merge call",
-    "digest": "b82f3551b47f1e1f-f49e206e5ce254cc",
+    "digest": "b82f3551b47f1e1f-2b87c09032f2faa5",
     "claim": "safe",
     "reason": "`joint` lies from left to right and right is not above range.upperBound, so the part is inside range, and merge itself returns at once unless `range.lowerBound < middle && middle < range.upperBound`.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection.swift separate call",
-    "digest": "d44e1455f4ccbba4-4c912fa1c3b3a63f",
+    "digest": "d44e1455f4ccbba4-0a84fc49b565020e",
     "claim": "safe",
     "reason": "startIndex and count are those of this whole collection.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection.swift separate call",
-    "digest": "96838495f4d767aa-4c912fa1c3b3a63f",
+    "digest": "96838495f4d767aa-0a84fc49b565020e",
     "claim": "safe",
     "reason": "The guard puts subrange inside the collection, and count is `distance(from: subrange.lowerBound, to: subrange.upperBound)`.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection.swift separate call",
-    "digest": "f6148c004e359771-e6d43d6c8a80fb59",
+    "digest": "f6148c004e359771-f8474ca18c210c3c",
     "claim": "safe",
     "reason": "half is count / 2, so the elements from start on are the first part of those the caller handed over.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection.swift separate call",
-    "digest": "c47a0d72faff2bbb-e6d43d6c8a80fb59",
+    "digest": "c47a0d72faff2bbb-f8474ca18c210c3c",
     "claim": "safe",
     "reason": "middle stands half after start, and count - half elements are left from there.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Array where Element is UInt8.swift integer index",
@@ -85,52 +85,52 @@
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Array.Sections.Positions.swift subscript arithmetic",
-    "digest": "7e086213bfab8197-0e095657dc677be0",
+    "digest": "7e086213bfab8197-925c737587d95227",
     "claim": "safe",
     "reason": "Only a position below range.count comes here, by `position < range.count`, and lowerBound is an index of an array, never negative; so the sum is at most upperBound and cannot fall below Int.min.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Array.Sections.Positions.swift subscript index",
-    "digest": "f0936ed5a4408893-0e095657dc677be0",
+    "digest": "f0936ed5a4408893-925c737587d95227",
     "claim": "precondition",
     "reason": "The position comes from the subscript of Section alone, whose signature is fixed by RandomAccessCollection and can neither fail nor return nothing: the position is one of indices.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Array.Sections.Positions.swift append range",
-    "digest": "191118b4960a600f-bfa59ede2b288641",
+    "digest": "191118b4960a600f-4d324d0b0c93b1b4",
     "claim": "safe",
-    "reason": "Sections.init(sectioned:) hands over elements.count, which only grows, so index is never below the lowerBound it made with `Positions(range: index..<index + 1)`.",
-    "writer": 9722
+    "reason": "Sections.init(sectioned:) hands over elements.count, which only grows, so index is never below the lowerBound of the positions it made, from 0 or from an earlier index.",
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Array.Sections.Positions.swift append arithmetic",
-    "digest": "944377cd4ad22c00-bfa59ede2b288641",
+    "digest": "944377cd4ad22c00-4d324d0b0c93b1b4",
     "claim": "safe",
     "reason": "index is the count of an array in Sections.init(sectioned:), and the element at that index is appended after this call, so index + 1 is a count too.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Array.Sections.Section.swift subscript index",
-    "digest": "f861b2289f61d751-8607ab24fb719f4f",
+    "digest": "f861b2289f61d751-72b19b7bb499fd32",
     "claim": "precondition",
     "reason": "The signature is fixed by RandomAccessCollection, whose subscript can neither fail nor return nothing: the position is one of indices.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Array.Sections.swift init index",
-    "digest": "c01493b9b7730904-dc47ea4835085705",
+    "digest": "a9ddefd6ee90ae4f-dc47ea4835085705",
     "claim": "safe",
-    "reason": "section was stored as `positionByName[name] = names.count` just before `names.append(name)` and `positions.append(...)`, so names and positions are equally long and section is an index of both.",
-    "writer": 9722
+    "reason": "section was stored in `positionByName` either as 0 or 1, beside the two positions made then, or as `names.count` just before one name and one `positions` element were appended, so it is an index of positions.",
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Array.Sections.swift subscript index",
-    "digest": "46b6583b3f7aeace-6493b726d6b5facb",
+    "digest": "46b6583b3f7aeace-71701b643fbf8db2",
     "claim": "safe",
     "reason": "names[position] is read first in the same call and stops a wrong position; where positions is not empty, init(sectioned:) appended to names and positions together, so they are equally long.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.AsyncThrowingStream.Pull.swift release unseen",
@@ -141,59 +141,59 @@
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.BidirectionalCollection.swift suffix index",
-    "digest": "0d19a22db17ac4b9-4c912fa1c3b3a63f",
+    "digest": "0d19a22db17ac4b9-0a84fc49b565020e",
     "claim": "safe",
     "reason": "index(ofSuffix:) returns endIndex or an index it reached by index(before:) while `start != startIndex`, so the slice from it to the end exists.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.BidirectionalCollection.swift trimming index",
-    "digest": "e0c61a35640f265f-4c912fa1c3b3a63f",
+    "digest": "e0c61a35640f265f-0a84fc49b565020e",
     "claim": "safe",
     "reason": "index(ofSuffix:) returns endIndex or an index it reached by index(before:) while `start != startIndex`, so the slice up to it exists.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Collection.swift index index",
-    "digest": "d0422eaf0eec3536-4c912fa1c3b3a63f",
+    "digest": "d0422eaf0eec3536-0a84fc49b565020e",
     "claim": "safe",
     "reason": "startIndex and endIndex are the two ends of this collection, so there is a distance between them.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Collection.swift index index",
-    "digest": "af6bfea1447eca3c-4c912fa1c3b3a63f",
+    "digest": "af6bfea1447eca3c-0a84fc49b565020e",
     "claim": "safe",
     "reason": "half is length / 2, and `while length > 0` keeps length the distance from low to the end of what is left, so middle stands at or after low and before that end.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Collection.swift index index",
-    "digest": "264e23deade5798c-4c912fa1c3b3a63f",
+    "digest": "264e23deade5798c-0a84fc49b565020e",
     "claim": "safe",
     "reason": "middle stands less than length after low, by `let half = length / 2` in `while length > 0`, so it holds an element.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Collection.swift index index",
-    "digest": "53a7298fc8d081c0-4c912fa1c3b3a63f",
+    "digest": "53a7298fc8d081c0-0a84fc49b565020e",
     "claim": "safe",
     "reason": "middle holds an element, by `let half = length / 2` in `while length > 0`, so there is an index after it.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Collection.swift trimming index",
-    "digest": "d1244d09cf0e4fe4-4c912fa1c3b3a63f",
+    "digest": "d1244d09cf0e4fe4-0a84fc49b565020e",
     "claim": "safe",
     "reason": "start and end are set in the loop `while current < endIndex`, start to an index with an element and end to the index after one, so the slice exists.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Collection.swift trimming range",
-    "digest": "357640f196a14720-4c912fa1c3b3a63f",
+    "digest": "357640f196a14720-0a84fc49b565020e",
     "claim": "safe",
     "reason": "`start = current` runs before `end = index(after: current)` in the first pass that finds an element, and later passes only move end forward.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift move unseen",
@@ -281,171 +281,171 @@
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift sort index",
-    "digest": "25b620ffc266560d-6be781abafe80a14",
+    "digest": "25b620ffc266560d-acaceb93ccc92e35",
     "claim": "safe",
     "reason": "current starts in range.dropFirst() and the loop runs only while `current > range.lowerBound`; range is indices or a part that sort(stablyIn:by:) cut from it.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift sort index",
-    "digest": "b270ca79b1f99d21-6be781abafe80a14",
+    "digest": "b270ca79b1f99d21-acaceb93ccc92e35",
     "claim": "safe",
     "reason": "`current > range.lowerBound` is tested first in the same condition, so current - 1 is still in range.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift sort index",
-    "digest": "ca4419abbc819ffa-6be781abafe80a14",
+    "digest": "ca4419abbc819ffa-acaceb93ccc92e35",
     "claim": "safe",
     "reason": "The loop runs only while `current > range.lowerBound`, so current and current - 1 are both in range, a part of indices.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift sort arithmetic",
-    "digest": "f79ca9d980bbf297-6be781abafe80a14",
+    "digest": "f79ca9d980bbf297-acaceb93ccc92e35",
     "claim": "safe",
     "reason": "Half the count added to the lower bound stays below range.upperBound, which is an Int.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift sort range",
-    "digest": "3ab77a26efec88b9-6be781abafe80a14",
+    "digest": "3ab77a26efec88b9-acaceb93ccc92e35",
     "claim": "safe",
     "reason": "`let middle = range.lowerBound + range.count / 2` is never below range.lowerBound.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift sort range",
-    "digest": "ed2315659c7dfa46-6be781abafe80a14",
+    "digest": "ed2315659c7dfa46-acaceb93ccc92e35",
     "claim": "safe",
     "reason": "`let middle = range.lowerBound + range.count / 2` is never above range.upperBound.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift merge index",
-    "digest": "9c956f135daf37f5-f49e206e5ce254cc",
+    "digest": "9c956f135daf37f5-2b87c09032f2faa5",
     "claim": "safe",
     "reason": "`guard range.lowerBound < middle && middle < range.upperBound else { return }` leaves middle - 1 inside range, a part of indices.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift merge arithmetic",
-    "digest": "86f6f8100c6bbd3e-f49e206e5ce254cc",
+    "digest": "86f6f8100c6bbd3e-2b87c09032f2faa5",
     "claim": "safe",
     "reason": "`guard range.lowerBound < middle && middle < range.upperBound` makes this the length of the left part, less than the count of the collection.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift merge arithmetic",
-    "digest": "7975074851ed96ad-f49e206e5ce254cc",
+    "digest": "7975074851ed96ad-2b87c09032f2faa5",
     "claim": "safe",
     "reason": "`guard range.lowerBound < middle && middle < range.upperBound` makes this the length of the right part, less than the count of the collection.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift merge arithmetic",
-    "digest": "1ed4bd2941cbe5e5-f49e206e5ce254cc",
+    "digest": "1ed4bd2941cbe5e5-2b87c09032f2faa5",
     "claim": "safe",
     "reason": "Half the length of the left part added to range.lowerBound stays below middle.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift merge arithmetic",
-    "digest": "f981ed6ad67fe312-f49e206e5ce254cc",
+    "digest": "f981ed6ad67fe312-2b87c09032f2faa5",
     "claim": "safe",
     "reason": "`guard range.lowerBound < middle` makes this the length of the left part, less than the count of the collection.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift merge index",
-    "digest": "4c6fa2ba28446b8e-f49e206e5ce254cc",
+    "digest": "4c6fa2ba28446b8e-2b87c09032f2faa5",
     "claim": "safe",
     "reason": "left is range.lowerBound plus half the length of the left part, so it is below middle and in range, a part of indices.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift merge arithmetic",
-    "digest": "1587efc1f7f0536e-f49e206e5ce254cc",
+    "digest": "1587efc1f7f0536e-2b87c09032f2faa5",
     "claim": "safe",
     "reason": "Half the length of the right part added to middle stays below range.upperBound.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift merge arithmetic",
-    "digest": "2b5e11a043db2b03-f49e206e5ce254cc",
+    "digest": "2b5e11a043db2b03-2b87c09032f2faa5",
     "claim": "safe",
     "reason": "`guard middle < range.upperBound` makes this the length of the right part, less than the count of the collection.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift merge index",
-    "digest": "e664a072e43909ac-f49e206e5ce254cc",
+    "digest": "e664a072e43909ac-2b87c09032f2faa5",
     "claim": "safe",
     "reason": "right is middle plus half the length of the right part, so it is below range.upperBound and in range, a part of indices.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift merge range",
-    "digest": "c8cefc60233f7f64-f49e206e5ce254cc",
+    "digest": "c8cefc60233f7f64-2b87c09032f2faa5",
     "claim": "safe",
     "reason": "joint is what rotate(from:through:until:) returns for left, middle and right: a place from left to right, and left is not below range.lowerBound.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift merge range",
-    "digest": "febbd02bf5e85c0e-f49e206e5ce254cc",
+    "digest": "febbd02bf5e85c0e-2b87c09032f2faa5",
     "claim": "safe",
     "reason": "joint is what rotate(from:through:until:) returns for left, middle and right: a place from left to right, and right is not above range.upperBound.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift boundary arithmetic",
-    "digest": "6bcfd9cf14b1ff7c-bf021238b1c1c0aa",
+    "digest": "6bcfd9cf14b1ff7c-95cd7f9dcd962cc3",
     "claim": "safe",
     "reason": "The loop runs only while `low < high`, so low plus half the distance to high stays below high.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift boundary arithmetic",
-    "digest": "03ded44860a01b73-bf021238b1c1c0aa",
+    "digest": "03ded44860a01b73-95cd7f9dcd962cc3",
     "claim": "safe",
     "reason": "The loop runs only while `low < high`, and both are in range, a part of indices, so the difference is less than the count of the collection.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift boundary index",
-    "digest": "c1604ec01fe3a1d3-bf021238b1c1c0aa",
+    "digest": "c1604ec01fe3a1d3-95cd7f9dcd962cc3",
     "claim": "safe",
     "reason": "middle is from low and below high, by `while low < high`, and both stay in range, a part of indices.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift boundary arithmetic",
-    "digest": "29af2b3e38d46767-bf021238b1c1c0aa",
+    "digest": "29af2b3e38d46767-95cd7f9dcd962cc3",
     "claim": "safe",
     "reason": "middle is below high, by `while low < high`, so middle + 1 is at most high.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection.swift exchange index",
-    "digest": "647f01418f2d5c9b-765b5245d636a0c2",
+    "digest": "647f01418f2d5c9b-1ef9ded691fe4695",
     "claim": "safe",
     "reason": "read is not end, by `while read != end`, and write stands before read: it starts at a place before middle and both move by one step a pass. Every caller hands over places of this collection.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection.swift exchange index",
-    "digest": "ef8dd029a6694580-765b5245d636a0c2",
+    "digest": "ef8dd029a6694580-1ef9ded691fe4695",
     "claim": "safe",
     "reason": "write stands before read, which is not end, by `while read != end`, so there is an index after it.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection.swift exchange index",
-    "digest": "e1f0822d2f57bb7e-765b5245d636a0c2",
+    "digest": "e1f0822d2f57bb7e-1ef9ded691fe4695",
     "claim": "safe",
     "reason": "The loop runs only while `read != end`, so read has an index after it.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection.swift partition index",
@@ -477,10 +477,10 @@
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection.swift separate index",
-    "digest": "e090aaea240c69b6-e6d43d6c8a80fb59",
+    "digest": "e090aaea240c69b6-f8474ca18c210c3c",
     "claim": "safe",
     "reason": "half is count / 2 and `guard count > 1` stands above, and every caller hands over a count of elements that stand from start on, so middle is an index.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.RandomNumberGenerator.swift unit arithmetic",
@@ -512,10 +512,10 @@
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.RangeReplaceableCollection where Self is BidirectionalCollection.swift trim unseen",
-    "digest": "96e11ee302356965-4c912fa1c3b3a63f",
+    "digest": "96e11ee302356965-0a84fc49b565020e",
     "claim": "safe",
     "reason": "index(ofSuffix:) returns endIndex or an index it reached by index(before:) while `start != startIndex`, so the range from it to the end is inside the collection.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Sequence where Element is BinaryFloatingPoint.swift mean arithmetic",
@@ -582,38 +582,38 @@
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.StringProtocol where UTF8View.Index is Index.swift range index",
-    "digest": "910ceba315e82b5c-4c912fa1c3b3a63f",
+    "digest": "910ceba315e82b5c-0a84fc49b565020e",
     "claim": "safe",
     "reason": "`guard needleCount <= haystackCount else { return nil }` makes the offset at least 0 and at most the count of utf8.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.StringProtocol where UTF8View.Index is Index.swift range index",
-    "digest": "884b35d8131fab62-4c912fa1c3b3a63f",
+    "digest": "884b35d8131fab62-0a84fc49b565020e",
     "claim": "safe",
     "reason": "start is at most lastStart, by `while start <= lastStart`, and `n < needle.endIndex` is tested first, so h is less than needleCount after start and holds a byte.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.StringProtocol where UTF8View.Index is Index.swift range index",
-    "digest": "5019fd194bad8f40-4c912fa1c3b3a63f",
+    "digest": "5019fd194bad8f40-0a84fc49b565020e",
     "claim": "safe",
     "reason": "The loop's condition has read utf8[h], so h holds a byte and has an index after it.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.StringProtocol where UTF8View.Index is Index.swift range range",
-    "digest": "2bc70fe24cb0efa7-4c912fa1c3b3a63f",
+    "digest": "2bc70fe24cb0efa7-0a84fc49b565020e",
     "claim": "safe",
     "reason": "h is set by `var h = start` and only moves by index(after:), so it is never before start.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.StringProtocol where UTF8View.Index is Index.swift range index",
-    "digest": "f345dffd7cd8ebad-4c912fa1c3b3a63f",
+    "digest": "f345dffd7cd8ebad-0a84fc49b565020e",
     "claim": "safe",
     "reason": "The needle is not empty, by `guard !string.isEmpty`, so lastStart is before the end, and `while start <= lastStart` leaves an index after start.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.StringProtocol.swift uppercased index",
@@ -638,17 +638,17 @@
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Array.Sections.swift subscript call",
-    "digest": "e7fa6cc7220bd8a2-dbd720adc72c2481",
+    "digest": "e7fa6cc7220bd8a2-b5ce40538da6fd7a",
     "claim": "safe",
-    "reason": "index(ofSectionNamed:) returns an index of names: from `names.firstIndex(of: name)`, or stored by `positionByName[name] = names.count` just before the name was appended.",
-    "writer": 9722
+    "reason": "index(ofSectionNamed:) returns an index of names: from `names.firstIndex(of: name)`, or stored in `positionByName` as 0, 1 or `names.count` for the name that then stands there.",
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.Array.Sections.Section.swift subscript call",
-    "digest": "e53d4cca0e7fface-8607ab24fb719f4f",
+    "digest": "e53d4cca0e7fface-72b19b7bb499fd32",
     "claim": "precondition",
     "reason": "The signature is fixed by RandomAccessCollection, whose subscript can neither fail nor return nothing: the position is one of indices.",
-    "writer": 9722
+    "writer": 12514
   },
   {
     "place": "Sources/Standard Library Extensions/Swift.MutableCollection where Index is Int.swift Swift.MutableCollection.sort comparison",

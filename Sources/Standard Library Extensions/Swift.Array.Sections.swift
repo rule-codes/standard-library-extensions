@@ -23,15 +23,24 @@ extension Swift.Array {
 
         public init(sectioned rows: some Swift.Sequence<(Element, SectionName)>) {
             self.init()
-            elements.reserveCapacity(rows.underestimatedCount)
+            let rows = Swift.Array(rows)
+            elements.reserveCapacity(rows.count)
             for (element, name) in rows {
                 let index = elements.count
-                if let section = positionByName[name] {
-                    positions[section].append(index)
-                } else {
-                    positionByName[name] = names.count
+                if names.isEmpty {
                     names.append(name)
-                    positions.append(Positions(range: index..<index + 1))
+                } else if !positions.isEmpty {
+                    if let section = positionByName[name] {
+                        positions[section].append(index)
+                    } else {
+                        positionByName[name] = names.count
+                        names.append(name)
+                        positions.append(Positions(range: index..<index + 1))
+                    }
+                } else if name != names[0] {
+                    positionByName = [names[0]: 0, name: 1]
+                    names.append(name)
+                    positions = [Positions(range: 0..<index), Positions(range: index..<index + 1)]
                 }
                 elements.append(element)
             }
