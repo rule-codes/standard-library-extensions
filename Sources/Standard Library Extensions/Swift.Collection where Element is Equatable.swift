@@ -17,6 +17,17 @@ extension Swift.Collection where Element: Equatable {
         }
         return pattern.isEmpty ? start..<start : nil
     }
+
+    @inlinable
+    public func suffixes(after separator: Element) -> [SubSequence] {
+        var found: [SubSequence] = []
+        var rest = self[...]
+        while let place = rest.firstIndex(of: separator) {
+            rest = rest[place...].dropFirst()
+            found.append(rest)
+        }
+        return found
+    }
 }
 
 #if hasFeature(Embedded)

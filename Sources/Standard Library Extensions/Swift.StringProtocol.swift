@@ -36,4 +36,23 @@ extension Swift.StringProtocol {
         }
         return head.lowercased() + self[head.endIndex...]
     }
+
+    #if !hasFeature(Embedded)
+        @inlinable
+        public func replacing(
+            _ part: Swift.String,
+            with other: Swift.String,
+            where isReplaced: (_ before: Swift.String, _ after: Swift.Substring) -> Swift.Bool
+        ) -> Swift.String {
+            var result = ""
+            var rest = Swift.Substring(self)
+            while !part.isEmpty, let range = rest.firstRange(of: part) {
+                result += rest[..<range.lowerBound]
+                rest = rest[range.upperBound...]
+                result += isReplaced(result, rest) ? other : part
+            }
+            result += rest
+            return result
+        }
+    #endif
 }

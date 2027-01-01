@@ -53,4 +53,11 @@ extension `StringProtocol Prefix Tests`.Test.Unit {
         #expect("Request".uppercased(.word) == "Request")
         #expect("".uppercased(.word).isEmpty)
     }
+
+    @Test
+    func `replacing(where:) asks each place with what stands before and after it`() {
+        #expect("A.B AB".replacing("A", with: "C") { before, after in before.isEmpty && after.first == "." } == "C.B AB")
+        #expect("aaa".replacing("a", with: "b") { before, _ in before != "b" } == "bab")
+        #expect(Substring("abc").replacing("", with: "x") { _, _ in true } == "abc")
+    }
 }

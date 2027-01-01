@@ -44,4 +44,12 @@ struct `Swift.Collection where Element is Equatable Tests` {
         #expect("ab".split(separator: "" as String, omittingEmptySubsequences: false) == ["", "a", "b", ""])
         #expect("".split(separator: "" as String, omittingEmptySubsequences: false) == [""])
     }
+
+    @Test
+    func `the suffixes after a separator are the rest after each of its places`() {
+        #expect("Source.Swift.Plan".suffixes(after: ".") == ["Swift.Plan", "Plan"])
+        #expect("Plan".suffixes(after: ".").isEmpty)
+        #expect("a.".suffixes(after: ".") == [""])
+        #expect([1, 0, 2, 0, 3].suffixes(after: 0).map(Array.init) == [[2, 0, 3], [3]])
+    }
 }
